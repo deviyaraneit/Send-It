@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, Copy, Download, RefreshCw, Search } from "lucide-react";
 import { AdminShell } from "./AdminShell";
 
@@ -17,32 +17,19 @@ interface MemberDirectoryItem {
   link: string;
 }
 
-export function MembersClient({ appName }: { appName: string }) {
-  const [members, setMembers] = useState<MemberDirectoryItem[]>([]);
-  const [loading, setLoading] = useState(true);
+export function MembersClient({
+  appName,
+  initialMembers,
+}: {
+  appName: string;
+  initialMembers: MemberDirectoryItem[];
+}) {
+  const [members, setMembers] = useState<MemberDirectoryItem[]>(initialMembers);
+  const [loading] = useState(false);
   const [search, setSearch] = useState("");
   const [boothFilter, setBoothFilter] = useState("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    async function loadMembers() {
-      try {
-        const res = await fetch("/api/admin/members");
-        if (res.ok) {
-          const json = (await res.json()) as { members: MemberDirectoryItem[] };
-          if (active) setMembers(json.members);
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void loadMembers();
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const booths = useMemo(() => {
     const map = new Map<string, string>();

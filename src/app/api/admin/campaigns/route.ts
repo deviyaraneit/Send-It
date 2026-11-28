@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadCampaignsData } from "@/lib/admin-data";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getPublicBaseUrl } from "@/lib/env";
 import { processCampaignImage } from "@/lib/image";
@@ -13,26 +14,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase
-    .from("campaigns")
-    .select("*")
-    .order("date", { ascending: false });
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  try {
+    const origin = new URL(request.url).origin;
+    const baseUrl = getPublicBaseUrl(origin);
+    const campaigns = await loadCampaignsData(baseUrl);
+    return NextResponse.json({ campaigns });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to load campaigns";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  const origin = new URL(request.url).origin;
-  const baseUrl = getPublicBaseUrl(origin);
-
-  const campaigns = ((data ?? []) as Campaign[]).map((c) => ({
-    ...c,
-    imageUrl: getCampaignImagePublicUrl(c.image_path),
-    imagePageUrl: buildImagePageUrl(baseUrl, c.image_slug),
-  }));
-
-  return NextResponse.json({ campaigns });
 }
 
 export async function POST(request: Request) {

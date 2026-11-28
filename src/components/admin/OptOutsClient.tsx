@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Search, UserMinus, RotateCcw } from "lucide-react";
 import { AdminShell } from "./AdminShell";
 
@@ -13,11 +13,17 @@ interface OptOutRecipient {
   boothName: string;
 }
 
-export function OptOutsClient({ appName }: { appName: string }) {
-  const [optedOut, setOptedOut] = useState<OptOutRecipient[]>([]);
+export function OptOutsClient({
+  appName,
+  initialOptedOut,
+}: {
+  appName: string;
+  initialOptedOut: OptOutRecipient[];
+}) {
+  const [optedOut, setOptedOut] = useState<OptOutRecipient[]>(initialOptedOut);
   const [searchResults, setSearchResults] = useState<OptOutRecipient[]>([]);
   const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const [bulkText, setBulkText] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -30,6 +36,7 @@ export function OptOutsClient({ appName }: { appName: string }) {
   } | null>(null);
 
   const loadData = useCallback(async (searchQuery: string) => {
+    setLoading(true);
     try {
       const res = await fetch(
         `/api/admin/opt-outs?q=${encodeURIComponent(searchQuery)}`
@@ -45,30 +52,6 @@ export function OptOutsClient({ appName }: { appName: string }) {
     } finally {
       setLoading(false);
     }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    async function init() {
-      try {
-        const res = await fetch("/api/admin/opt-outs?q=");
-        if (res.ok) {
-          const json = (await res.json()) as {
-            optedOut: OptOutRecipient[];
-            searchResults: OptOutRecipient[];
-          };
-          if (!active) return;
-          setOptedOut(json.optedOut);
-          setSearchResults(json.searchResults);
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void init();
-    return () => {
-      active = false;
-    };
   }, []);
 
   async function toggleOptOut(recipientId: string, nextVal: boolean) {

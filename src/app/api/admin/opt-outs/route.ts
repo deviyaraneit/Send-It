@@ -1,37 +1,8 @@
 import { NextResponse } from "next/server";
+import { loadOptOutsData } from "@/lib/admin-data";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { normalizePhone } from "@/lib/phone";
-import { fetchAllPaged, getSupabaseAdmin } from "@/lib/supabase";
-
-interface RecipientJoined {
-  id: string;
-  name: string;
-  phone: string;
-  opted_out: boolean;
-  members:
-    | {
-        name: string;
-        booths: { name: string } | Array<{ name: string }> | null;
-      }
-    | Array<{
-        name: string;
-        booths: { name: string } | Array<{ name: string }> | null;
-      }>
-    | null;
-}
-
-function mapRecipientRow(r: RecipientJoined) {
-  const m = Array.isArray(r.members) ? r.members[0] : r.members;
-  const b = m ? (Array.isArray(m.booths) ? m.booths[0] : m.booths) : null;
-  return {
-    id: r.id,
-    name: r.name,
-    phone: r.phone,
-    optedOut: r.opted_out,
-    memberName: m?.name ?? "",
-    boothName: b?.name ?? "",
-  };
-}
+import { getSupabaseAdmin } from "@/lib/supabase";
 
 export async function GET(request: Request) {
   if (!(await isAdminAuthenticated())) {
@@ -39,36 +10,8 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const query = (searchParams.get("q") ?? "").trim();
-  const supabase = getSupabaseAdmin();
-
-  const optedOutRows = await fetchAllPaged<RecipientJoined>((from, to) =>
-    supabase
-      .from("recipients")
-      .select("id, name, phone, opted_out, members(name, booths(name))")
-      .eq("opted_out", true)
-      .order("name", { ascending: true })
-      .range(from, to)
-  );
-
-  let searchResults: ReturnType<typeof mapRecipientRow>[] = [];
-  if (query.length >= 2) {
-    const safePattern = `%${query.replace(/[%_]/g, "")}%`;
-    const { data, error } = await supabase
-      .from("recipients")
-      .select("id, name, phone, opted_out, members(name, booths(name))")
-      .or(`name.ilike.${safePattern},phone.ilike.${safePattern}`)
-      .limit(50);
-
-    if (!error && data) {
-      searchResults = (data as RecipientJoined[]).map(mapRecipientRow);
-    }
-  }
-
-  return NextResponse.json({
-    optedOut: optedOutRows.map(mapRecipientRow),
-    searchResults,
-  });
+  const data = await loadOptOutsData(searchParams.get("q") ?? "");
+  return NextResponse.json(data);
 }
 
 export async function POST(request: Request) {

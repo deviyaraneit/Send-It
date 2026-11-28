@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { OptOutsClient } from "@/components/admin/OptOutsClient";
+import { loadOptOutsData } from "@/lib/admin-data";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getAppSettings } from "@/lib/settings";
 
@@ -10,6 +11,15 @@ export default async function AdminOptOutsPage() {
     redirect("/admin/login");
   }
 
-  const settings = await getAppSettings();
-  return <OptOutsClient appName={settings.app_name} />;
+  const [settings, initialData] = await Promise.all([
+    getAppSettings(),
+    loadOptOutsData(""),
+  ]);
+
+  return (
+    <OptOutsClient
+      appName={settings.app_name}
+      initialOptedOut={initialData.optedOut}
+    />
+  );
 }

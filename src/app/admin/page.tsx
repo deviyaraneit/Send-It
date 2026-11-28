@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import { OverviewClient } from "@/components/admin/OverviewClient";
+import { loadOverviewData } from "@/lib/admin-data";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getAppSettings } from "@/lib/settings";
-import { getTodayIST } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +10,13 @@ export default async function AdminPage() {
     redirect("/admin/login");
   }
 
-  const settings = await getAppSettings();
-  const todayIST = getTodayIST();
+  const { settings, overview } = await loadOverviewData();
 
-  return <OverviewClient appName={settings.app_name} initialDate={todayIST} />;
+  return (
+    <OverviewClient
+      appName={settings.app_name}
+      initialDate={overview.date}
+      initialData={overview}
+    />
+  );
 }

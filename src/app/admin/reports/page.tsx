@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { ReportsClient } from "@/components/admin/ReportsClient";
+import { loadReportsData } from "@/lib/admin-data";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getAppSettings } from "@/lib/settings";
 
@@ -10,6 +11,12 @@ export default async function AdminReportsPage() {
     redirect("/admin/login");
   }
 
-  const settings = await getAppSettings();
-  return <ReportsClient appName={settings.app_name} />;
+  const [settings, initialReports] = await Promise.all([
+    getAppSettings(),
+    loadReportsData(),
+  ]);
+
+  return (
+    <ReportsClient appName={settings.app_name} initialReports={initialReports} />
+  );
 }

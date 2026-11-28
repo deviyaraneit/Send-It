@@ -119,13 +119,15 @@ function formatISTTime(iso: string | null): string {
 export function OverviewClient({
   appName,
   initialDate,
+  initialData,
 }: {
   appName: string;
   initialDate: string;
+  initialData: OverviewPayload;
 }) {
   const [selectedDate, setSelectedDate] = useState(initialDate);
-  const [data, setData] = useState<OverviewPayload | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<OverviewPayload | null>(initialData);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
@@ -136,8 +138,10 @@ export function OverviewClient({
   const [drilldownLoading, setDrilldownLoading] = useState(false);
 
   useEffect(() => {
+    if (selectedDate === data?.date) return;
     let active = true;
     async function loadOverview() {
+      setLoading(true);
       try {
         const res = await fetch(
           `/api/admin/overview?date=${encodeURIComponent(selectedDate)}`
@@ -158,7 +162,7 @@ export function OverviewClient({
     return () => {
       active = false;
     };
-  }, [selectedDate]);
+  }, [selectedDate, data?.date]);
 
   async function openMemberDrilldown(memberId: string) {
     setDrilldownLoading(true);

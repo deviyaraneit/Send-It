@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { AdminShell } from "./AdminShell";
 import { ReportCharts } from "./ReportCharts";
@@ -12,25 +12,16 @@ import {
   type ReportGranularity,
 } from "@/lib/report-buckets";
 
-export function ReportsClient({ appName }: { appName: string }) {
-  const [reports, setReports] = useState<DailyReportInput[]>([]);
+export function ReportsClient({
+  appName,
+  initialReports,
+}: {
+  appName: string;
+  initialReports: DailyReportInput[];
+}) {
+  const [reports] = useState<DailyReportInput[]>(initialReports);
   const [granularity, setGranularity] = useState<ReportGranularity>("daily");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const res = await fetch("/api/admin/reports");
-        if (res.ok) {
-          const json = (await res.json()) as { reports: DailyReportInput[] };
-          setReports(json.reports);
-        }
-      } finally {
-        setLoading(false);
-      }
-    }
-    void load();
-  }, []);
+  const [loading] = useState(false);
 
   const summary = useMemo(() => computeReportSummary(reports), [reports]);
   const bucketsAsc = useMemo(

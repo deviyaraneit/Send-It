@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
 import { ExternalLink, Pencil, Plus, Send, Check, X } from "lucide-react";
 import { AdminShell } from "./AdminShell";
@@ -29,13 +29,15 @@ export function CampaignsClient({
   settings,
   todayIST,
   baseUrl,
+  initialCampaigns,
 }: {
   settings: AppSettings;
   todayIST: string;
   baseUrl: string;
+  initialCampaigns: CampaignRow[];
 }) {
-  const [campaigns, setCampaigns] = useState<CampaignRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [campaigns, setCampaigns] = useState<CampaignRow[]>(initialCampaigns);
+  const [loading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -49,7 +51,9 @@ export function CampaignsClient({
   const [testRecipientName, setTestRecipientName] = useState("José D'Souza");
   const [testMemberName, setTestMemberName] = useState("Aarav Sharma");
   const [testPhoneInput, setTestPhoneInput] = useState("");
-  const [previewCampaignSlug, setPreviewCampaignSlug] = useState<string>("");
+  const [previewCampaignSlug, setPreviewCampaignSlug] = useState<string>(
+    initialCampaigns[0]?.image_slug ?? ""
+  );
 
   // Edit modal state
   const [editing, setEditing] = useState<CampaignRow | null>(null);
@@ -69,33 +73,7 @@ export function CampaignsClient({
       }
     } catch {
       setError("Failed to load campaigns.");
-    } finally {
-      setLoading(false);
     }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    async function init() {
-      try {
-        const res = await fetch("/api/admin/campaigns");
-        if (!res.ok) throw new Error("Failed");
-        const json = (await res.json()) as { campaigns: CampaignRow[] };
-        if (!active) return;
-        setCampaigns(json.campaigns);
-        if (json.campaigns.length > 0) {
-          setPreviewCampaignSlug((prev) => prev || json.campaigns[0].image_slug);
-        }
-      } catch {
-        if (active) setError("Failed to load campaigns.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void init();
-    return () => {
-      active = false;
-    };
   }, []);
 
   async function handleCreate(e: React.FormEvent) {
