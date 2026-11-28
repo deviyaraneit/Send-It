@@ -72,6 +72,7 @@ export interface MemberDirectoryRow {
   member_id: string;
   member_name: string;
   member_phone: string;
+  member_email: string | null;
   token: string;
   active: boolean;
   booth_id: string;

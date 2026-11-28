@@ -13,11 +13,29 @@ export async function PATCH(
   const { id } = await context.params;
   const body = (await request.json().catch(() => ({}))) as {
     active?: boolean;
+    email?: string | null;
   };
 
-  if (typeof body.active !== "boolean") {
+  const updates: { active?: boolean; email?: string | null } = {};
+
+  if (typeof body.active === "boolean") {
+    updates.active = body.active;
+  }
+
+  if (body.email !== undefined) {
+    const trimmed = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (trimmed && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+    updates.email = trimmed || null;
+  }
+
+  if (Object.keys(updates).length === 0) {
     return NextResponse.json(
-      { error: "active boolean is required" },
+      { error: "No valid fields provided to update." },
       { status: 400 }
     );
   }
@@ -25,12 +43,22 @@ export async function PATCH(
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
     .from("members")
-    .update({ active: body.active })
+    .update(updates)
     .eq("id", id)
-    .select("id, active")
+    .select("id, active, email")
     .maybeSingle();
 
-  if (error || !data) {
+  if (error) {
+    if (error.code === "23505") {
+      return NextResponse.json(
+        { error: "That Google email is already assigned to another member." },
+        { status: 409 }
+      );
+    }
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  if (!data) {
     return NextResponse.json({ error: "Member not found" }, { status: 404 });
   }
 

@@ -19,12 +19,20 @@ export default async function HomePage() {
           Members open their personal outreach link directly on their phone.
           Coordinators can manage campaigns and reports from the admin panel.
         </p>
-        <Link
-          href="/admin"
-          className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#0B3D36] px-7 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          Admin Dashboard
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link
+            href="/m"
+            className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#138A4E] px-7 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            Member Sign In
+          </Link>
+          <Link
+            href="/admin"
+            className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#0B3D36] px-7 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            Admin Dashboard
+          </Link>
+        </div>
       </div>
     </main>
   );

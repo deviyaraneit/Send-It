@@ -19,11 +19,12 @@ export async function GET(request: Request) {
   const baseUrl = getPublicBaseUrl(origin);
 
   const csv = buildCsv(
-    ["booth", "member", "phone", "link", "active", "active_recipients"],
+    ["booth", "member", "phone", "email", "link", "active", "active_recipients"],
     rows.map((r) => [
       r.booth_name,
       r.member_name,
       r.member_phone,
+      r.member_email ?? "",
       `${baseUrl}/m/${r.token}`,
       r.active ? "yes" : "no",
       Number(r.active_recipients || 0),

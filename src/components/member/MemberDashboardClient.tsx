@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Check, RotateCcw, Send, AlertCircle } from "lucide-react";
+import { Check, LogOut, RotateCcw, Send, AlertCircle } from "lucide-react";
 import { LocalGreeting } from "./LocalGreeting";
 
 export interface MemberRecipientItem {
@@ -144,6 +144,11 @@ export function MemberDashboardClient({
     void persistAction(recipientId, failed.action);
   }
 
+  async function handleSignOut() {
+    await fetch("/api/m/logout", { method: "POST" });
+    window.location.href = "/m/login";
+  }
+
   if (isCompleted && !reviewingList) {
     return (
       <main className="min-h-screen bg-[#0B3D36] text-white flex flex-col items-center justify-center px-5 py-10">
@@ -199,8 +204,17 @@ export function MemberDashboardClient({
       <header className="bg-[#0B3D36] text-white px-4 pt-6 pb-7">
         <div className="mx-auto max-w-lg">
           <div className="flex items-center justify-between text-sm text-[#8FE3B5] font-semibold mb-2">
-            <span>{appName}</span>
-            <span>{campaignDateLabel}</span>
+            <span>
+              {appName} • {campaignDateLabel}
+            </span>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/20 px-3 py-1 text-xs font-semibold text-white/90 hover:bg-white/10"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign out</span>
+            </button>
           </div>
           <LocalGreeting memberName={memberName} />
           <p className="text-sm text-white/75 mt-1">{boothName}</p>

@@ -62,16 +62,18 @@ export async function commitImportRows(
   // 2. Deduplicate members in this file by (booth_id, phone)
   const incomingMembers = new Map<
     string,
-    { booth_id: string; phone: string; name: string }
+    { booth_id: string; phone: string; name: string; email: string | null }
   >();
   for (const row of validRows) {
     const boothId = boothIdByName.get(row.votingBooth);
     if (!boothId) continue;
     const key = `${boothId}::${row.memberPhone}`;
+    const existingIncoming = incomingMembers.get(key);
     incomingMembers.set(key, {
       booth_id: boothId,
       phone: row.memberPhone,
       name: row.memberName,
+      email: row.memberEmail ?? existingIncoming?.email ?? null,
     });
   }
 
@@ -80,9 +82,13 @@ export async function commitImportRows(
     booth_id: string;
     phone: string;
     name: string;
+    email: string | null;
     token: string;
   }>((from, to) =>
-    supabase.from("members").select("id, booth_id, phone, name, token").range(from, to)
+    supabase
+      .from("members")
+      .select("id, booth_id, phone, name, email, token")
+      .range(from, to)
   );
 
   const existingMemberByKey = new Map(
@@ -93,22 +99,35 @@ export async function commitImportRows(
     booth_id: string;
     phone: string;
     name: string;
+    email: string | null;
     token: string;
     active: boolean;
   }> = [];
-  const membersToUpdate: Array<{ id: string; name: string }> = [];
+  const membersToUpdate: Array<{
+    id: string;
+    name: string;
+    email?: string | null;
+  }> = [];
 
   for (const [key, m] of incomingMembers.entries()) {
     const existing = existingMemberByKey.get(key);
     if (existing) {
-      if (existing.name !== m.name) {
-        membersToUpdate.push({ id: existing.id, name: m.name });
+      const nameChanged = existing.name !== m.name;
+      const emailProvidedAndChanged =
+        m.email !== null && existing.email !== m.email;
+      if (nameChanged || emailProvidedAndChanged) {
+        membersToUpdate.push({
+          id: existing.id,
+          name: m.name,
+          ...(emailProvidedAndChanged ? { email: m.email } : {}),
+        });
       }
     } else {
       membersToInsert.push({
         booth_id: m.booth_id,
         phone: m.phone,
         name: m.name,
+        email: m.email,
         token: generateMemberToken(),
         active: true,
       });
@@ -121,9 +140,11 @@ export async function commitImportRows(
   }
 
   for (const upd of membersToUpdate) {
+    const payload: { name: string; email?: string | null } = { name: upd.name };
+    if (upd.email !== undefined) payload.email = upd.email;
     const { error } = await supabase
       .from("members")
-      .update({ name: upd.name })
+      .update(payload)
       .eq("id", upd.id);
     if (error) throw new Error(`Member update failed: ${error.message}`);
   }

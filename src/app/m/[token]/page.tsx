@@ -1,20 +1,11 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { LocalGreeting } from "@/components/member/LocalGreeting";
-import {
-  MemberDashboardClient,
-  type MemberRecipientItem,
-} from "@/components/member/MemberDashboardClient";
-import { getPublicBaseUrl } from "@/lib/env";
-import {
-  buildImagePageUrl,
-  buildMessage,
-  buildWhatsAppLink,
-} from "@/lib/message";
-import { getAppSettings } from "@/lib/settings";
-import { fetchAllPaged, getSupabaseAdmin } from "@/lib/supabase";
-import { formatDateIST, getTodayIST } from "@/lib/time";
-import type { Campaign } from "@/lib/types";
+import { MemberAccessNotice } from "@/components/member/MemberAccessNotice";
+import { MemberDashboardClient } from "@/components/member/MemberDashboardClient";
+import { loadMemberDashboardPayload } from "@/lib/member-dashboard";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { getAuthenticatedMemberEmail } from "@/lib/supabase-server-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -47,11 +38,16 @@ export default async function MemberPage({
     return <LinkNotFound />;
   }
 
+  const authEmail = await getAuthenticatedMemberEmail();
+  if (!authEmail) {
+    redirect(`/m/login?next=${encodeURIComponent(`/m/${token}`)}`);
+  }
+
   const supabase = getSupabaseAdmin();
 
   const { data: member, error: memberErr } = await supabase
     .from("members")
-    .select("id, name, active, booth_id, booths(name)")
+    .select("id, name, email, active, booth_id, booths(name)")
     .eq("token", token)
     .maybeSingle();
 
@@ -59,31 +55,43 @@ export default async function MemberPage({
     return <LinkNotFound />;
   }
 
-  const todayIST = getTodayIST();
-  const [settings, campaignRes] = await Promise.all([
-    getAppSettings(),
-    supabase
-      .from("campaigns")
-      .select("*")
-      .eq("date", todayIST)
-      .maybeSingle(),
-  ]);
+  if (!member.email || member.email.trim().toLowerCase() !== authEmail) {
+    return (
+      <MemberAccessNotice
+        title="Account mismatch"
+        message={
+          member.email
+            ? "This outreach link belongs to a different pre-registered Google account."
+            : "This member does not have a pre-registered Google email yet. Ask your coordinator to add it in Admin → Members."
+        }
+        signedInEmail={authEmail}
+        nextPath={`/m/${token}`}
+      />
+    );
+  }
 
   const boothObj = Array.isArray(member.booths)
     ? member.booths[0]
     : (member.booths as { name: string } | null);
   const boothName = boothObj?.name ?? "";
 
-  const campaign = campaignRes.data as Campaign | null;
+  const payload = await loadMemberDashboardPayload({
+    id: member.id,
+    name: member.name,
+    token,
+    email: member.email,
+    active: member.active,
+    boothName,
+  });
 
-  if (!campaign) {
+  if (!payload.campaign) {
     return (
       <main className="min-h-screen bg-[#F1F5F3]">
         <header className="bg-[#0B3D36] text-white px-4 pt-6 pb-7">
           <div className="mx-auto max-w-lg">
             <div className="flex items-center justify-between text-sm text-[#8FE3B5] font-semibold mb-2">
-              <span>{settings.app_name}</span>
-              <span>{formatDateIST(todayIST)}</span>
+              <span>{payload.appName}</span>
+              <span>{payload.todayLabel}</span>
             </div>
             <LocalGreeting memberName={member.name} />
             <p className="text-sm text-white/75 mt-1">{boothName}</p>
@@ -104,74 +112,15 @@ export default async function MemberPage({
     );
   }
 
-  // Fetch active, non-opted-out recipients for this member
-  const recipients = await fetchAllPaged<{
-    id: string;
-    name: string;
-    phone: string;
-  }>((from, to) =>
-    supabase
-      .from("recipients")
-      .select("id, name, phone")
-      .eq("member_id", member.id)
-      .eq("opted_out", false)
-      .order("created_at", { ascending: true })
-      .order("id", { ascending: true })
-      .range(from, to)
-  );
-
-  const recipientIds = recipients.map((r) => r.id);
-  const sentMap = new Map<string, string | null>();
-
-  if (recipientIds.length > 0) {
-    // Query in chunks of 500 in case a member ever has >500 recipients
-    for (let i = 0; i < recipientIds.length; i += 500) {
-      const chunk = recipientIds.slice(i, i + 500);
-      const { data: sends } = await supabase
-        .from("sends")
-        .select("recipient_id, sent_at")
-        .eq("campaign_id", campaign.id)
-        .in("recipient_id", chunk);
-
-      for (const s of sends ?? []) {
-        sentMap.set(s.recipient_id, s.sent_at);
-      }
-    }
-  }
-
-  const hdrs = await headers();
-  const host = hdrs.get("x-forwarded-host") || hdrs.get("host");
-  const proto = hdrs.get("x-forwarded-proto") || "https";
-  const fallbackOrigin = host ? `${proto}://${host}` : undefined;
-  const baseUrl = getPublicBaseUrl(fallbackOrigin);
-  const imageUrl = buildImagePageUrl(baseUrl, campaign.image_slug);
-
-  const initialItems: MemberRecipientItem[] = recipients.map((r) => {
-    const message = buildMessage(settings.message_template, {
-      name: r.name,
-      member: member.name,
-      caption: campaign.caption,
-      image_url: imageUrl,
-      stop_line: settings.stop_line,
-    });
-
-    return {
-      id: r.id,
-      name: r.name,
-      waUrl: buildWhatsAppLink(r.phone, message),
-      sentAt: sentMap.get(r.id) ?? null,
-    };
-  });
-
   return (
     <MemberDashboardClient
-      appName={settings.app_name}
+      appName={payload.appName}
       token={token}
       memberName={member.name}
       boothName={boothName}
-      campaignId={campaign.id}
-      campaignDateLabel={formatDateIST(campaign.date)}
-      initialItems={initialItems}
+      campaignId={payload.campaign.id}
+      campaignDateLabel={payload.todayLabel}
+      initialItems={payload.items}
     />
   );
 }

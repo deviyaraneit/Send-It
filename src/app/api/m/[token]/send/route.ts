@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { enforceRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { getAuthenticatedMemberEmail } from "@/lib/supabase-server-auth";
 import { getTodayIST } from "@/lib/time";
 
 interface SendRequestBody {
@@ -47,17 +48,26 @@ export async function POST(
       );
     }
 
+    const authEmail = await getAuthenticatedMemberEmail();
+    if (!authEmail) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const supabase = getSupabaseAdmin();
 
-    // 1. Verify active member owns token
+    // 1. Verify active member owns token and matches signed-in Google email
     const { data: member, error: memberErr } = await supabase
       .from("members")
-      .select("id, active")
+      .select("id, active, email")
       .eq("token", token)
       .maybeSingle();
 
     if (memberErr || !member || !member.active) {
       return NextResponse.json({ error: "Link not found" }, { status: 404 });
+    }
+
+    if (!member.email || member.email.trim().toLowerCase() !== authEmail) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // 2. Verify campaign is today's campaign (past days cannot be completed)

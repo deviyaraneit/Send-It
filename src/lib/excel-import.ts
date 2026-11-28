@@ -6,6 +6,7 @@ export interface ValidImportRow {
   votingBooth: string;
   memberName: string;
   memberPhone: string;
+  memberEmail: string | null;
   endUserName: string;
   endUserPhone: string;
 }
@@ -128,6 +129,7 @@ export function parseAndValidateExcel(buffer: Buffer): ExcelImportPreview {
   const idxBooth = headerIndex.get("voting_booth")!;
   const idxMemberName = headerIndex.get("member_name")!;
   const idxMemberPhone = headerIndex.get("member_phone")!;
+  const idxMemberEmail = headerIndex.get("member_email");
   const idxEndUserName = headerIndex.get("end_user_name")!;
   const idxEndUserNum = headerIndex.get("end_user_number")!;
 
@@ -157,6 +159,8 @@ export function parseAndValidateExcel(buffer: Buffer): ExcelImportPreview {
     const votingBooth = cellToString(row[idxBooth]).replace(/\s+/g, " ");
     const memberName = cellToString(row[idxMemberName]).replace(/\s+/g, " ");
     const rawMemberPhone = cellToString(row[idxMemberPhone]);
+    const rawMemberEmail =
+      idxMemberEmail !== undefined ? cellToString(row[idxMemberEmail]).toLowerCase() : "";
     const endUserName = cellToString(row[idxEndUserName]).replace(/\s+/g, " ");
     const rawEndUserNum = cellToString(row[idxEndUserNum]);
 
@@ -164,6 +168,7 @@ export function parseAndValidateExcel(buffer: Buffer): ExcelImportPreview {
       !votingBooth &&
       !memberName &&
       !rawMemberPhone &&
+      !rawMemberEmail &&
       !endUserName &&
       !rawEndUserNum
     ) {
@@ -176,6 +181,9 @@ export function parseAndValidateExcel(buffer: Buffer): ExcelImportPreview {
     if (!votingBooth) issues.push("Missing voting_booth");
     if (!memberName) issues.push("Missing member_name");
     if (!endUserName) issues.push("Missing end_user_name");
+    if (rawMemberEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawMemberEmail)) {
+      issues.push("member_email: Invalid email format");
+    }
 
     const normMember = normalizePhone(rawMemberPhone);
     if (!normMember.valid) {
@@ -248,6 +256,7 @@ export function parseAndValidateExcel(buffer: Buffer): ExcelImportPreview {
       votingBooth,
       memberName,
       memberPhone: normMember.phone,
+      memberEmail: rawMemberEmail || null,
       endUserName,
       endUserPhone: normEndUser.phone,
     });

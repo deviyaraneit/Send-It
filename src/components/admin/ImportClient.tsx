@@ -170,7 +170,7 @@ export function ImportClient({ appName }: { appName: string }) {
     <AdminShell
       appName={appName}
       title="Excel Import"
-      subtitle="Required columns: voting_booth, member_name, member_phone, end_user_name, end_user_number. Re-imports preserve existing tokens and progress."
+      subtitle="Required columns: voting_booth, member_name, member_phone, end_user_name, end_user_number (optional: member_email for Google login). Re-imports preserve existing tokens and progress."
     >
       <div className="space-y-6">
         <section className="rounded-3xl border border-[#D3DED9] bg-white p-6">
