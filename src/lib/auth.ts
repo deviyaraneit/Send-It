@@ -14,10 +14,11 @@ function getSecretKey(): Uint8Array {
 }
 
 export function verifyAdminPassword(candidate: string): boolean {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || !candidate) return false;
+  const expected = process.env.ADMIN_PASSWORD?.trim();
+  const input = candidate?.trim();
+  if (!expected || !input) return false;
 
-  const candidateHash = crypto.createHash("sha256").update(candidate).digest();
+  const candidateHash = crypto.createHash("sha256").update(input).digest();
   const expectedHash = crypto.createHash("sha256").update(expected).digest();
   return crypto.timingSafeEqual(candidateHash, expectedHash);
 }
