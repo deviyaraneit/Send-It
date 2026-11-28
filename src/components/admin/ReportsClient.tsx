@@ -1,25 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { AdminShell } from "./AdminShell";
-
-interface DailyReportItem {
-  campaign_id: string;
-  date: string;
-  caption: string;
-  total_active_recipients: number;
-  total_sent: number;
-  completion_percent: number;
-  members_sent_at_least_once: number;
-  members_completed: number;
-  active_members_count: number;
-  send_events_count: number;
-  undo_events_count: number;
-}
+import { ReportCharts } from "./ReportCharts";
+import { buildCsv } from "@/lib/csv";
+import {
+  aggregateReports,
+  computeReportSummary,
+  type DailyReportInput,
+  type ReportGranularity,
+} from "@/lib/report-buckets";
 
 export function ReportsClient({ appName }: { appName: string }) {
-  const [reports, setReports] = useState<DailyReportItem[]>([]);
+  const [reports, setReports] = useState<DailyReportInput[]>([]);
+  const [granularity, setGranularity] = useState<ReportGranularity>("daily");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -27,7 +22,7 @@ export function ReportsClient({ appName }: { appName: string }) {
       try {
         const res = await fetch("/api/admin/reports");
         if (res.ok) {
-          const json = (await res.json()) as { reports: DailyReportItem[] };
+          const json = (await res.json()) as { reports: DailyReportInput[] };
           setReports(json.reports);
         }
       } finally {
@@ -37,88 +32,233 @@ export function ReportsClient({ appName }: { appName: string }) {
     void load();
   }, []);
 
+  const summary = useMemo(() => computeReportSummary(reports), [reports]);
+  const bucketsAsc = useMemo(
+    () => aggregateReports(reports, granularity),
+    [reports, granularity]
+  );
+  const bucketsDesc = useMemo(() => [...bucketsAsc].reverse(), [bucketsAsc]);
+
+  function handleExportAggregatedCsv() {
+    const csv = buildCsv(
+      [
+        "period",
+        "campaigns",
+        "messages_sent",
+        "target_recipients",
+        "completion_percent",
+        "avg_members_sent",
+        "member_completions",
+        "send_events",
+        "undo_events",
+      ],
+      bucketsDesc.map((b) => [
+        b.fullLabel,
+        b.campaignsCount,
+        b.totalSent,
+        b.totalTarget,
+        `${b.completionPercent}%`,
+        b.avgMembersSent,
+        b.totalMembersCompleted,
+        b.sendEventsCount,
+        b.undoEventsCount,
+      ])
+    );
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${granularity}-reports.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <AdminShell
       appName={appName}
-      title="Daily Reports"
-      subtitle="Day-by-day outreach activity, member completions, and tap/undo audit totals."
+      title="Reports & Trends"
+      subtitle="Daily, weekly, and monthly outreach charts, member completions, and CSV exports."
       actions={
-        <a
-          href="/api/admin/reports/export"
-          download="daily-reports.csv"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0B3D36] px-5 py-2 text-sm font-semibold text-white hover:opacity-90"
-        >
-          <Download className="h-4 w-4" />
-          Export CSV
-        </a>
+        granularity === "daily" ? (
+          <a
+            href="/api/admin/reports/export"
+            download="daily-reports.csv"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0B3D36] px-5 py-2 text-sm font-semibold text-white hover:opacity-90"
+          >
+            <Download className="h-4 w-4" />
+            Export Daily CSV
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={handleExportAggregatedCsv}
+            disabled={bucketsDesc.length === 0}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0B3D36] px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            Export {granularity === "weekly" ? "Weekly" : "Monthly"} CSV
+          </button>
+        )
       }
     >
-      <section className="rounded-3xl border border-[#D3DED9] bg-white overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#55706A]">
-              <tr>
-                <th className="px-5 py-3">Date (IST)</th>
-                <th className="px-5 py-3">Members Sent ≥ 1</th>
-                <th className="px-5 py-3">Messages Sent</th>
-                <th className="px-5 py-3">Completion</th>
-                <th className="px-5 py-3">Members Completed</th>
-                <th className="px-5 py-3">Send / Undo Events</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#D3DED9]">
-              {loading ? (
+      <div className="space-y-6">
+        {/* Summary KPI strip */}
+        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="rounded-2xl border border-[#D3DED9] bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#55706A]">
+              Total Campaigns
+            </p>
+            <p className="mt-2 text-3xl font-bold text-[#0E2A26]">
+              {summary.totalCampaigns}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#D3DED9] bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#55706A]">
+              Cumulative Messages Sent
+            </p>
+            <p className="mt-2 text-3xl font-bold text-[#0E2A26]">
+              {summary.totalMessagesSent.toLocaleString("en-IN")}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#D3DED9] bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#55706A]">
+              Overall Completion
+            </p>
+            <p className="mt-2 text-3xl font-bold text-[#138A4E]">
+              {summary.avgCompletionPercent}%
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#D3DED9] bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#55706A]">
+              Peak Day
+            </p>
+            <p className="mt-2 text-2xl font-bold text-[#0E2A26]">
+              {summary.peakDaySent.toLocaleString("en-IN")}
+            </p>
+            {summary.peakDayDate && (
+              <p className="mt-0.5 text-xs text-[#55706A]">
+                on {summary.peakDayDate}
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* Granularity toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Report granularity"
+            className="inline-flex rounded-full border border-[#D3DED9] bg-white p-1"
+          >
+            {(["daily", "weekly", "monthly"] as const).map((g) => (
+              <button
+                key={g}
+                type="button"
+                role="tab"
+                aria-selected={granularity === g}
+                onClick={() => setGranularity(g)}
+                className={`min-h-[38px] rounded-full px-5 py-1.5 text-sm font-semibold capitalize transition-colors ${
+                  granularity === g
+                    ? "bg-[#0B3D36] text-white"
+                    : "text-[#55706A] hover:text-[#0E2A26]"
+                }`}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Visual charts */}
+        {!loading && bucketsAsc.length > 0 && (
+          <ReportCharts buckets={bucketsAsc} />
+        )}
+
+        {/* Table */}
+        <section className="rounded-3xl border border-[#D3DED9] bg-white overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#55706A]">
                 <tr>
-                  <td
-                    colSpan={6}
-                    className="px-5 py-8 text-center text-[#55706A]"
-                  >
-                    Loading reports...
-                  </td>
+                  <th className="px-5 py-3">
+                    {granularity === "daily"
+                      ? "Date (IST)"
+                      : granularity === "weekly"
+                        ? "Week (IST)"
+                        : "Month (IST)"}
+                  </th>
+                  <th className="px-5 py-3">
+                    {granularity === "daily"
+                      ? "Members Sent ≥ 1"
+                      : "Avg Members Sent / Day"}
+                  </th>
+                  <th className="px-5 py-3">Messages Sent</th>
+                  <th className="px-5 py-3">Completion</th>
+                  <th className="px-5 py-3">Member Completions</th>
+                  <th className="px-5 py-3">Send / Undo Events</th>
                 </tr>
-              ) : reports.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-5 py-8 text-center text-[#55706A]"
-                  >
-                    No campaigns found yet.
-                  </td>
-                </tr>
-              ) : (
-                reports.map((r) => (
-                  <tr key={r.campaign_id} className="hover:bg-[#F8FAF9]">
-                    <td className="px-5 py-3.5">
-                      <p className="font-bold text-[#0E2A26]">{r.date}</p>
-                      <p className="text-xs text-[#55706A] line-clamp-1 max-w-xs">
-                        {r.caption}
-                      </p>
-                    </td>
-                    <td className="px-5 py-3.5 font-medium">
-                      {r.members_sent_at_least_once} / {r.active_members_count}
-                    </td>
-                    <td className="px-5 py-3.5 font-medium">
-                      {r.total_sent.toLocaleString("en-IN")} /{" "}
-                      {r.total_active_recipients.toLocaleString("en-IN")}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span className="inline-flex rounded-full bg-[#DDF2E6] px-3 py-1 text-xs font-bold text-[#0B5F36]">
-                        {r.completion_percent}%
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 font-semibold text-[#0E2A26]">
-                      {r.members_completed}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-[#55706A]">
-                      {r.send_events_count} sent • {r.undo_events_count} undone
+              </thead>
+              <tbody className="divide-y divide-[#D3DED9]">
+                {loading ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-5 py-8 text-center text-[#55706A]"
+                    >
+                      Loading reports...
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                ) : bucketsDesc.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-5 py-8 text-center text-[#55706A]"
+                    >
+                      No campaigns found yet.
+                    </td>
+                  </tr>
+                ) : (
+                  bucketsDesc.map((b) => (
+                    <tr key={b.key} className="hover:bg-[#F8FAF9]">
+                      <td className="px-5 py-3.5">
+                        <p className="font-bold text-[#0E2A26]">{b.fullLabel}</p>
+                        {granularity !== "daily" && (
+                          <p className="text-xs text-[#55706A]">
+                            {b.campaignsCount}{" "}
+                            {b.campaignsCount === 1 ? "campaign" : "campaigns"}
+                          </p>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 font-medium">
+                        {b.avgMembersSent} / {b.activeMembersCount}
+                      </td>
+                      <td className="px-5 py-3.5 font-medium">
+                        {b.totalSent.toLocaleString("en-IN")} /{" "}
+                        {b.totalTarget.toLocaleString("en-IN")}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span className="inline-flex rounded-full bg-[#DDF2E6] px-3 py-1 text-xs font-bold text-[#0B5F36]">
+                          {b.completionPercent}%
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 font-semibold text-[#0E2A26]">
+                        {b.totalMembersCompleted}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-[#55706A]">
+                        {b.sendEventsCount} sent • {b.undoEventsCount} undone
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </AdminShell>
   );
 }

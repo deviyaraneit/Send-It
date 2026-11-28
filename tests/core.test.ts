@@ -11,6 +11,11 @@ import {
   buildWhatsAppLink,
 } from "../src/lib/message";
 import { maskPhone, normalizePhone } from "../src/lib/phone";
+import {
+  aggregateReports,
+  computeReportSummary,
+  type DailyReportInput,
+} from "../src/lib/report-buckets";
 import { getTodayIST, isValidDateString } from "../src/lib/time";
 import { generateMemberToken } from "../src/lib/tokens";
 
@@ -125,4 +130,67 @@ test("tokens, IST dates, and CSV serializer work as expected", () => {
 
   const csv = buildCsv(["name", "note"], [["Aarav", "=1+1"]]);
   assert.ok(csv.includes("'=1+1"));
+});
+
+test("aggregateReports groups daily, weekly, and monthly buckets accurately", () => {
+  const sample: DailyReportInput[] = [
+    {
+      campaign_id: "1",
+      date: "2026-11-23",
+      caption: "Day 1",
+      total_active_recipients: 100,
+      total_sent: 50,
+      completion_percent: 50,
+      members_sent_at_least_once: 2,
+      members_completed: 1,
+      active_members_count: 2,
+      send_events_count: 50,
+      undo_events_count: 0,
+    },
+    {
+      campaign_id: "2",
+      date: "2026-11-28",
+      caption: "Day 2",
+      total_active_recipients: 100,
+      total_sent: 80,
+      completion_percent: 80,
+      members_sent_at_least_once: 2,
+      members_completed: 1,
+      active_members_count: 2,
+      send_events_count: 82,
+      undo_events_count: 2,
+    },
+    {
+      campaign_id: "3",
+      date: "2026-12-01",
+      caption: "Day 3",
+      total_active_recipients: 100,
+      total_sent: 100,
+      completion_percent: 100,
+      members_sent_at_least_once: 2,
+      members_completed: 2,
+      active_members_count: 2,
+      send_events_count: 100,
+      undo_events_count: 0,
+    },
+  ];
+
+  const daily = aggregateReports(sample, "daily");
+  assert.equal(daily.length, 3);
+
+  const weekly = aggregateReports(sample, "weekly");
+  assert.equal(weekly.length, 2);
+  assert.equal(weekly[0].totalSent, 130);
+  assert.equal(weekly[0].completionPercent, 65);
+
+  const monthly = aggregateReports(sample, "monthly");
+  assert.equal(monthly.length, 2);
+  assert.equal(monthly[0].key, "2026-11");
+  assert.equal(monthly[1].key, "2026-12");
+
+  const summary = computeReportSummary(sample);
+  assert.equal(summary.totalCampaigns, 3);
+  assert.equal(summary.totalMessagesSent, 230);
+  assert.equal(summary.peakDayDate, "2026-12-01");
+  assert.equal(summary.peakDaySent, 100);
 });
