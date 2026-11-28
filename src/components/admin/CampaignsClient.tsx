@@ -283,7 +283,7 @@ export function CampaignsClient({
             Live Message Preview
           </h2>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold text-[#55706A] mb-1">
                 Sample {"{name}"}
@@ -446,7 +446,7 @@ export function CampaignsClient({
                     setEditCaption(c.caption);
                     setEditImageFile(null);
                   }}
-                  className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-full border border-[#D3DED9] px-4 py-2 text-sm font-semibold text-[#0E2A26] hover:bg-[#F1F5F3]"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#D3DED9] px-4 py-2 text-sm font-semibold text-[#0E2A26] hover:bg-[#F1F5F3]"
                 >
                   <Pencil className="h-4 w-4" />
                   Edit

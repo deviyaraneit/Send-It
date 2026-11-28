@@ -269,48 +269,48 @@ export function OverviewClient({
           )}
 
           {/* Overview tiles */}
-          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-[#D3DED9] bg-white p-5">
-              <p className="text-sm font-medium text-[#55706A]">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div className="rounded-2xl border border-[#D3DED9] bg-white p-4 sm:p-5">
+              <p className="text-xs sm:text-sm font-medium text-[#55706A]">
                 Members who sent
               </p>
-              <p className="mt-2 text-3xl font-bold text-[#0E2A26]">
+              <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold text-[#0E2A26]">
                 {data.tiles.membersSentToday}
-                <span className="ml-1.5 text-base font-medium text-[#55706A]">
+                <span className="ml-1 text-sm sm:text-base font-medium text-[#55706A]">
                   / {data.tiles.activeMembersCount}
                 </span>
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#D3DED9] bg-white p-5">
-              <p className="text-sm font-medium text-[#55706A]">
+            <div className="rounded-2xl border border-[#D3DED9] bg-white p-4 sm:p-5">
+              <p className="text-xs sm:text-sm font-medium text-[#55706A]">
                 Messages sent
               </p>
-              <p className="mt-2 text-3xl font-bold text-[#0E2A26]">
+              <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold text-[#0E2A26]">
                 {data.tiles.messagesSentToday.toLocaleString("en-IN")}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#D3DED9] bg-white p-5">
-              <p className="text-sm font-medium text-[#55706A]">
-                Sent / Total recipients
+            <div className="rounded-2xl border border-[#D3DED9] bg-white p-4 sm:p-5">
+              <p className="text-xs sm:text-sm font-medium text-[#55706A]">
+                Sent / Total
               </p>
-              <p className="mt-2 text-3xl font-bold text-[#0E2A26]">
+              <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold text-[#0E2A26]">
                 {data.tiles.messagesSentToday.toLocaleString("en-IN")}
-                <span className="ml-1.5 text-base font-medium text-[#55706A]">
+                <span className="ml-1 text-sm sm:text-base font-medium text-[#55706A]">
                   / {data.tiles.totalRecipients.toLocaleString("en-IN")}
                 </span>
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#D3DED9] bg-white p-5">
-              <p className="text-sm font-medium text-[#55706A]">
+            <div className="rounded-2xl border border-[#D3DED9] bg-white p-4 sm:p-5">
+              <p className="text-xs sm:text-sm font-medium text-[#55706A]">
                 Percent complete
               </p>
-              <p className="mt-2 text-3xl font-bold text-[#138A4E]">
+              <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold text-[#138A4E]">
                 {data.tiles.percentComplete}%
               </p>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E5ECE8]">
+              <div className="mt-2.5 sm:mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E5ECE8]">
                 <div
                   className="h-full rounded-full bg-[#138A4E]"
                   style={{ width: `${data.tiles.percentComplete}%` }}
@@ -319,7 +319,7 @@ export function OverviewClient({
             </div>
           </section>
 
-          {/* Voting Booth Table */}
+          {/* Voting Booths */}
           <section className="rounded-3xl border border-[#D3DED9] bg-white overflow-hidden">
             <div className="border-b border-[#D3DED9] px-5 py-4 flex items-center justify-between">
               <h2 className="text-lg font-bold text-[#0E2A26]">
@@ -327,7 +327,49 @@ export function OverviewClient({
               </h2>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile cards */}
+            <div className="divide-y divide-[#D3DED9] md:hidden">
+              {data.booths.length === 0 ? (
+                <p className="px-5 py-8 text-center text-sm text-[#55706A]">
+                  No voting booths found. Import your sheet to get started.
+                </p>
+              ) : (
+                data.booths.map((b) => (
+                  <div key={b.boothId} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-[#0E2A26]">
+                          {b.boothName}
+                        </p>
+                        <p className="text-xs text-[#55706A]">
+                          {b.membersActive} active members • {b.messagesSent} /{" "}
+                          {b.totalRecipients} sent
+                        </p>
+                      </div>
+                      <StatusPill status={b.status} />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#E5ECE8]">
+                        <div
+                          className={`h-full rounded-full ${
+                            b.status === "behind"
+                              ? "bg-[#E9A23B]"
+                              : "bg-[#138A4E]"
+                          }`}
+                          style={{ width: `${b.percent}%` }}
+                        />
+                      </div>
+                      <span className="w-10 text-right text-xs font-bold text-[#0E2A26]">
+                        {b.percent}%
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#55706A]">
                   <tr>
@@ -388,7 +430,7 @@ export function OverviewClient({
             </div>
           </section>
 
-          {/* Members Table */}
+          {/* Members */}
           <section className="rounded-3xl border border-[#D3DED9] bg-white overflow-hidden">
             <div className="border-b border-[#D3DED9] px-5 py-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -396,7 +438,7 @@ export function OverviewClient({
                   Members ({filteredMembers.length})
                 </h2>
                 <p className="text-xs text-[#55706A]">
-                  Click any member to view recipient-level send timestamps
+                  Tap any member to view recipient-level send timestamps
                 </p>
               </div>
 
@@ -439,7 +481,45 @@ export function OverviewClient({
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile cards */}
+            <div className="divide-y divide-[#D3DED9] md:hidden">
+              {filteredMembers.length === 0 ? (
+                <p className="px-5 py-8 text-center text-sm text-[#55706A]">
+                  No matching members.
+                </p>
+              ) : (
+                filteredMembers.map((m) => (
+                  <button
+                    key={m.memberId}
+                    type="button"
+                    onClick={() => void openMemberDrilldown(m.memberId)}
+                    className="w-full p-4 text-left hover:bg-[#F8FAF9] space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-[#0E2A26]">
+                          {m.memberName}
+                        </p>
+                        <p className="truncate text-xs text-[#55706A]">
+                          {m.boothName} •{" "}
+                          <span className="font-mono">{m.memberPhone}</span>
+                        </p>
+                      </div>
+                      <StatusPill status={m.status} />
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-[#55706A]">
+                      <span className="font-semibold text-[#0E2A26]">
+                        {m.sentCount} / {m.totalRecipients} ({m.percent}%)
+                      </span>
+                      <span>Last tap: {formatISTTime(m.lastSentAt)}</span>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#55706A]">
                   <tr>

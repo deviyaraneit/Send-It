@@ -143,7 +143,7 @@ export function ReportsClient({
           <div
             role="tablist"
             aria-label="Report granularity"
-            className="inline-flex rounded-full border border-[#D3DED9] bg-white p-1"
+            className="grid w-full grid-cols-3 rounded-full border border-[#D3DED9] bg-white p-1 sm:inline-flex sm:w-auto"
           >
             {(["daily", "weekly", "monthly"] as const).map((g) => (
               <button
@@ -152,7 +152,7 @@ export function ReportsClient({
                 role="tab"
                 aria-selected={granularity === g}
                 onClick={() => setGranularity(g)}
-                className={`min-h-[38px] rounded-full px-5 py-1.5 text-sm font-semibold capitalize transition-colors ${
+                className={`min-h-[40px] rounded-full px-4 sm:px-5 py-1.5 text-sm font-semibold capitalize transition-colors ${
                   granularity === g
                     ? "bg-[#0B3D36] text-white"
                     : "text-[#55706A] hover:text-[#0E2A26]"
@@ -169,9 +169,67 @@ export function ReportsClient({
           <ReportCharts buckets={bucketsAsc} />
         )}
 
-        {/* Table */}
+        {/* Table / Mobile cards */}
         <section className="rounded-3xl border border-[#D3DED9] bg-white overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="divide-y divide-[#D3DED9] md:hidden">
+            {loading ? (
+              <p className="px-5 py-8 text-center text-sm text-[#55706A]">
+                Loading reports...
+              </p>
+            ) : bucketsDesc.length === 0 ? (
+              <p className="px-5 py-8 text-center text-sm text-[#55706A]">
+                No campaigns found yet.
+              </p>
+            ) : (
+              bucketsDesc.map((b) => (
+                <div key={b.key} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-bold text-[#0E2A26]">{b.fullLabel}</p>
+                      {granularity !== "daily" && (
+                        <p className="text-xs text-[#55706A]">
+                          {b.campaignsCount}{" "}
+                          {b.campaignsCount === 1 ? "campaign" : "campaigns"}
+                        </p>
+                      )}
+                    </div>
+                    <span className="inline-flex rounded-full bg-[#DDF2E6] px-3 py-1 text-xs font-bold text-[#0B5F36]">
+                      {b.completionPercent}%
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs text-[#55706A]">
+                    <span>
+                      Messages:{" "}
+                      <strong className="text-[#0E2A26]">
+                        {b.totalSent.toLocaleString("en-IN")} /{" "}
+                        {b.totalTarget.toLocaleString("en-IN")}
+                      </strong>
+                    </span>
+                    <span>
+                      Members:{" "}
+                      <strong className="text-[#0E2A26]">
+                        {b.avgMembersSent} / {b.activeMembersCount}
+                      </strong>
+                    </span>
+                    <span>
+                      Completed:{" "}
+                      <strong className="text-[#0E2A26]">
+                        {b.totalMembersCompleted}
+                      </strong>
+                    </span>
+                    <span>
+                      Events:{" "}
+                      <strong className="text-[#0E2A26]">
+                        {b.sendEventsCount} / {b.undoEventsCount} undo
+                      </strong>
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#55706A]">
                 <tr>

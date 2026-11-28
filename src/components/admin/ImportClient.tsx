@@ -291,12 +291,12 @@ export function ImportClient({ appName }: { appName: string }) {
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex w-full sm:w-auto flex-wrap gap-2">
                 {preview.problemRowsForDownload.length > 0 && (
                   <button
                     type="button"
                     onClick={downloadProblemRows}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D3DED9] bg-white px-5 py-2 text-sm font-semibold text-[#0E2A26] hover:bg-[#F1F5F3]"
+                    className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#D3DED9] bg-white px-5 py-2 text-sm font-semibold text-[#0E2A26] hover:bg-[#F1F5F3]"
                   >
                     <Download className="h-4 w-4" />
                     Download problem rows ({preview.problemRowsForDownload.length})
@@ -307,7 +307,7 @@ export function ImportClient({ appName }: { appName: string }) {
                   type="button"
                   disabled={committing || preview.summary.validRows === 0}
                   onClick={() => void handleCommit()}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#138A4E] px-6 py-2 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#138A4E] px-6 py-2 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   {committing ? "Importing..." : "Confirm & Import"}
                 </button>

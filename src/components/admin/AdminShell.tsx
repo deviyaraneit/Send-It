@@ -74,7 +74,7 @@ export function AdminShell({
 
           <nav
             aria-label="Admin navigation"
-            className="-mx-2 flex items-center gap-1 overflow-x-auto pb-3 pt-1"
+            className="-mx-2 flex items-center gap-1.5 overflow-x-auto pb-3 pt-1 snap-x"
           >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -87,7 +87,7 @@ export function AdminShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+                  className={`inline-flex min-h-[44px] shrink-0 snap-start items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                     isActive
                       ? "bg-[#8FE3B5] text-[#0B3D36]"
                       : "text-white/80 hover:bg-white/10 hover:text-white"

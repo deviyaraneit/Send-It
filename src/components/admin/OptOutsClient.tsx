@@ -216,7 +216,46 @@ export function OptOutsClient({
           </h2>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile cards */}
+        <div className="divide-y divide-[#D3DED9] md:hidden">
+          {loading ? (
+            <p className="px-5 py-8 text-center text-sm text-[#55706A]">
+              Loading...
+            </p>
+          ) : optedOut.length === 0 ? (
+            <p className="px-5 py-8 text-center text-sm text-[#55706A]">
+              No opted-out recipients.
+            </p>
+          ) : (
+            optedOut.map((r) => (
+              <div
+                key={r.id}
+                className="flex items-center justify-between gap-3 p-4"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-[#0E2A26]">
+                    {r.name}
+                  </p>
+                  <p className="font-mono text-xs text-[#55706A]">{r.phone}</p>
+                  <p className="truncate text-xs text-[#55706A]">
+                    {r.memberName} ({r.boothName})
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void toggleOptOut(r.id, false)}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#D3DED9] px-4 py-2 text-xs font-semibold text-[#0E2A26] hover:bg-[#F1F5F3]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Restore
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#55706A]">
               <tr>
