@@ -1,0 +1,150 @@
+import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
+import { getPublicBaseUrl } from "@/lib/env";
+import { processCampaignImage } from "@/lib/image";
+import { buildImagePageUrl } from "@/lib/message";
+import { getCampaignImagePublicUrl, getSupabaseAdmin } from "@/lib/supabase";
+import { isValidDateString } from "@/lib/time";
+import { generateCampaignSlug } from "@/lib/tokens";
+import type { Campaign } from "@/lib/types";
+
+export async function GET(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("campaigns")
+    .select("*")
+    .order("date", { ascending: false });
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  const origin = new URL(request.url).origin;
+  const baseUrl = getPublicBaseUrl(origin);
+
+  const campaigns = ((data ?? []) as Campaign[]).map((c) => ({
+    ...c,
+    imageUrl: getCampaignImagePublicUrl(c.image_path),
+    imagePageUrl: buildImagePageUrl(baseUrl, c.image_slug),
+  }));
+
+  return NextResponse.json({ campaigns });
+}
+
+export async function POST(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const formData = await request.formData();
+    const date = String(formData.get("date") ?? "").trim();
+    const caption = String(formData.get("caption") ?? "").trim();
+    const image = formData.get("image");
+
+    if (!isValidDateString(date)) {
+      return NextResponse.json(
+        { error: "Please choose a valid campaign date (YYYY-MM-DD)." },
+        { status: 400 }
+      );
+    }
+
+    if (!caption) {
+      return NextResponse.json(
+        { error: "Caption text is required." },
+        { status: 400 }
+      );
+    }
+
+    if (!(image instanceof File) || image.size === 0) {
+      return NextResponse.json(
+        { error: "Please upload an image for the campaign." },
+        { status: 400 }
+      );
+    }
+
+    const supabase = getSupabaseAdmin();
+
+    // Enforce 1 campaign per date
+    const { data: existing } = await supabase
+      .from("campaigns")
+      .select("id")
+      .eq("date", date)
+      .maybeSingle();
+
+    if (existing) {
+      return NextResponse.json(
+        {
+          error: `A campaign already exists for ${date}. Edit the existing campaign instead.`,
+        },
+        { status: 409 }
+      );
+    }
+
+    const rawBuffer = Buffer.from(await image.arrayBuffer());
+    const processed = await processCampaignImage(rawBuffer);
+
+    const slug = generateCampaignSlug(date);
+    const imagePath = `campaigns/${date}/${slug}.jpg`;
+
+    const { error: uploadErr } = await supabase.storage
+      .from("campaign-images")
+      .upload(imagePath, processed.buffer, {
+        contentType: processed.mime,
+        upsert: false,
+      });
+
+    if (uploadErr) {
+      return NextResponse.json(
+        { error: `Image upload failed: ${uploadErr.message}` },
+        { status: 500 }
+      );
+    }
+
+    const { data: created, error: insertErr } = await supabase
+      .from("campaigns")
+      .insert({
+        date,
+        caption,
+        image_path: imagePath,
+        image_slug: slug,
+        image_width: processed.width,
+        image_height: processed.height,
+        image_mime: processed.mime,
+      })
+      .select("*")
+      .single();
+
+    if (insertErr) {
+      await supabase.storage.from("campaign-images").remove([imagePath]);
+      if (insertErr.code === "23505") {
+        return NextResponse.json(
+          { error: `A campaign already exists for ${date}.` },
+          { status: 409 }
+        );
+      }
+      return NextResponse.json({ error: insertErr.message }, { status: 500 });
+    }
+
+    const origin = new URL(request.url).origin;
+    const baseUrl = getPublicBaseUrl(origin);
+    const campaign = created as Campaign;
+
+    return NextResponse.json({
+      campaign: {
+        ...campaign,
+        imageUrl: getCampaignImagePublicUrl(campaign.image_path),
+        imagePageUrl: buildImagePageUrl(baseUrl, campaign.image_slug),
+        processedBytes: processed.sizeBytes,
+      },
+    });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to create campaign.";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}

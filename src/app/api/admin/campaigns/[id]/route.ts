@@ -1,0 +1,111 @@
+import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
+import { getPublicBaseUrl } from "@/lib/env";
+import { processCampaignImage } from "@/lib/image";
+import { buildImagePageUrl } from "@/lib/message";
+import { getCampaignImagePublicUrl, getSupabaseAdmin } from "@/lib/supabase";
+import { generateCampaignSlug } from "@/lib/tokens";
+import type { Campaign } from "@/lib/types";
+
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { id } = await context.params;
+    const supabase = getSupabaseAdmin();
+
+    const { data: existing, error: fetchErr } = await supabase
+      .from("campaigns")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (fetchErr || !existing) {
+      return NextResponse.json({ error: "Campaign not found" }, { status: 404 });
+    }
+
+    const current = existing as Campaign;
+    const formData = await request.formData();
+    const caption = String(formData.get("caption") ?? "").trim();
+    const image = formData.get("image");
+
+    if (!caption) {
+      return NextResponse.json(
+        { error: "Caption text cannot be empty." },
+        { status: 400 }
+      );
+    }
+
+    const updates: Partial<Campaign> = { caption };
+    let oldPathToDelete: string | null = null;
+    let processedBytes: number | undefined;
+
+    if (image instanceof File && image.size > 0) {
+      const rawBuffer = Buffer.from(await image.arrayBuffer());
+      const processed = await processCampaignImage(rawBuffer);
+      processedBytes = processed.sizeBytes;
+
+      // Fresh slug ensures WhatsApp never serves a stale cached link preview
+      const newSlug = generateCampaignSlug(current.date);
+      const newPath = `campaigns/${current.date}/${newSlug}.jpg`;
+
+      const { error: uploadErr } = await supabase.storage
+        .from("campaign-images")
+        .upload(newPath, processed.buffer, {
+          contentType: processed.mime,
+          upsert: false,
+        });
+
+      if (uploadErr) {
+        return NextResponse.json(
+          { error: `Image upload failed: ${uploadErr.message}` },
+          { status: 500 }
+        );
+      }
+
+      oldPathToDelete = current.image_path;
+      updates.image_path = newPath;
+      updates.image_slug = newSlug;
+      updates.image_width = processed.width;
+      updates.image_height = processed.height;
+      updates.image_mime = processed.mime;
+    }
+
+    const { data: updated, error: updateErr } = await supabase
+      .from("campaigns")
+      .update(updates)
+      .eq("id", id)
+      .select("*")
+      .single();
+
+    if (updateErr) {
+      return NextResponse.json({ error: updateErr.message }, { status: 500 });
+    }
+
+    if (oldPathToDelete && oldPathToDelete !== updates.image_path) {
+      await supabase.storage.from("campaign-images").remove([oldPathToDelete]);
+    }
+
+    const origin = new URL(request.url).origin;
+    const baseUrl = getPublicBaseUrl(origin);
+    const campaign = updated as Campaign;
+
+    return NextResponse.json({
+      campaign: {
+        ...campaign,
+        imageUrl: getCampaignImagePublicUrl(campaign.image_path),
+        imagePageUrl: buildImagePageUrl(baseUrl, campaign.image_slug),
+        processedBytes,
+      },
+    });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to update campaign.";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}
