@@ -20,12 +20,15 @@ export function getServerEnv() {
 }
 
 export function getPublicBaseUrl(fallbackOrigin?: string): string {
-  const configured = process.env.NEXT_PUBLIC_BASE_URL?.trim();
+  const configured = (process.env.APP_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL)?.trim();
   if (configured) {
     return configured.replace(/\/+$/, "");
   }
   if (fallbackOrigin) {
     return fallbackOrigin.replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   }
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;
