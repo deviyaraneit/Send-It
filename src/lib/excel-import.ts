@@ -59,11 +59,39 @@ const REQUIRED_HEADERS = [
   "end_user_number",
 ] as const;
 
+const HEADER_ALIASES: Record<string, string> = {
+  voting_booth: "voting_booth",
+  booth: "voting_booth",
+  booth_no: "booth_no",
+  "booth_no.": "booth_no",
+  booth_number: "booth_no",
+  village_panchayat: "village_panchayat",
+  "village_panchayat_(vp)": "village_panchayat",
+  vp: "village_panchayat",
+  member_name: "member_name",
+  assigned_committee_member: "member_name",
+  committee_member: "member_name",
+  member_phone: "member_phone",
+  member_contact_no: "member_phone",
+  "member_contact_no.": "member_phone",
+  member_mobile: "member_phone",
+  member_email: "member_email",
+  email: "member_email",
+  member_email_id: "member_email",
+  end_user_name: "end_user_name",
+  voter_name: "end_user_name",
+  end_user_number: "end_user_number",
+  voter_mobile_number: "end_user_number",
+  voter_mobile: "end_user_number",
+  voter_phone: "end_user_number",
+};
+
 function normalizeHeader(header: unknown): string {
-  return String(header ?? "")
+  const cleaned = String(header ?? "")
     .trim()
     .toLowerCase()
     .replace(/[\s-]+/g, "_");
+  return HEADER_ALIASES[cleaned] ?? cleaned;
 }
 
 function cellToString(val: unknown): string {
@@ -75,8 +103,11 @@ function cellToString(val: unknown): string {
   return String(val).trim();
 }
 
-export function parseAndValidateExcel(buffer: Buffer): ExcelImportPreview {
-  const workbook = XLSX.read(buffer, { type: "buffer", raw: true });
+export function parseAndValidateExcel(
+  input: Buffer | ArrayBuffer | Uint8Array
+): ExcelImportPreview {
+  const data = input instanceof ArrayBuffer ? new Uint8Array(input) : input;
+  const workbook = XLSX.read(data, { type: "array", raw: true });
   const firstSheetName = workbook.SheetNames[0];
 
   if (!firstSheetName) {
@@ -102,7 +133,13 @@ export function parseAndValidateExcel(buffer: Buffer): ExcelImportPreview {
     }
   });
 
-  const missingHeaders = REQUIRED_HEADERS.filter((h) => !headerIndex.has(h));
+  const hasCombinedBooth = headerIndex.has("voting_booth");
+  const hasSplitBooth = headerIndex.has("booth_no");
+
+  const missingHeaders = REQUIRED_HEADERS.filter((h) => {
+    if (h === "voting_booth") return !hasCombinedBooth && !hasSplitBooth;
+    return !headerIndex.has(h);
+  });
   if (missingHeaders.length > 0) {
     return {
       summary: {
@@ -126,7 +163,9 @@ export function parseAndValidateExcel(buffer: Buffer): ExcelImportPreview {
     };
   }
 
-  const idxBooth = headerIndex.get("voting_booth")!;
+  const idxBooth = headerIndex.get("voting_booth");
+  const idxBoothNo = headerIndex.get("booth_no");
+  const idxVp = headerIndex.get("village_panchayat");
   const idxMemberName = headerIndex.get("member_name")!;
   const idxMemberPhone = headerIndex.get("member_phone")!;
   const idxMemberEmail = headerIndex.get("member_email");
@@ -156,7 +195,18 @@ export function parseAndValidateExcel(buffer: Buffer): ExcelImportPreview {
     const row = matrix[i] ?? [];
     const rowNumber = i + 1;
 
-    const votingBooth = cellToString(row[idxBooth]).replace(/\s+/g, " ");
+    let votingBooth = "";
+    if (idxBooth !== undefined) {
+      votingBooth = cellToString(row[idxBooth]).replace(/\s+/g, " ");
+    } else if (idxBoothNo !== undefined) {
+      const bNo = cellToString(row[idxBoothNo]).replace(/\s+/g, " ");
+      const vp =
+        idxVp !== undefined
+          ? cellToString(row[idxVp]).replace(/\s+/g, " ")
+          : "";
+      if (bNo && vp) votingBooth = `Booth ${bNo} - ${vp}`;
+      else if (bNo) votingBooth = `Booth ${bNo}`;
+    }
     const memberName = cellToString(row[idxMemberName]).replace(/\s+/g, " ");
     const rawMemberPhone = cellToString(row[idxMemberPhone]);
     const rawMemberEmail =

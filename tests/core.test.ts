@@ -194,3 +194,49 @@ test("aggregateReports groups daily, weekly, and monthly buckets accurately", ()
   assert.equal(summary.peakDayDate, "2026-12-01");
   assert.equal(summary.peakDaySent, 100);
 });
+
+test("parseAndValidateExcel maps Poriem Booth/Voter columns and member_email", () => {
+  const rows = [
+    [
+      "Booth No.",
+      "Village Panchayat (VP)",
+      "Assigned Committee Member",
+      "Member Contact No.",
+      "Member Email",
+      "Voter Name",
+      "Voter Mobile Number",
+    ],
+    [
+      1,
+      "V.P. PARYE",
+      "Mayusha Shetye",
+      "9673979084",
+      "Mayusha@gmail.com",
+      "Datta Mandrekar",
+      "9822580508",
+    ],
+    [
+      1,
+      "V.P. PARYE",
+      "Mayusha Shetye",
+      "9673979084",
+      "Mayusha@gmail.com",
+      "Anandi Mandrekar",
+      "",
+    ],
+  ];
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, ws, "Assigned Voters");
+  const buffer = XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer;
+
+  const preview = parseAndValidateExcel(buffer);
+  assert.equal(preview.missingHeaders.length, 0);
+  assert.equal(preview.summary.boothsCount, 1);
+  assert.equal(preview.summary.membersCount, 1);
+  assert.equal(preview.summary.validRows, 1);
+  assert.equal(preview.summary.invalidRowsCount, 1);
+  assert.equal(preview.validRows[0].votingBooth, "Booth 1 - V.P. PARYE");
+  assert.equal(preview.validRows[0].memberEmail, "mayusha@gmail.com");
+});

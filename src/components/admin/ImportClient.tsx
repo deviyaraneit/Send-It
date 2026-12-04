@@ -4,55 +4,20 @@ import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, Upload } from "lucide-react";
 import { AdminShell } from "./AdminShell";
 import { buildCsv } from "@/lib/csv";
-
-interface ProblemRow {
-  rowNumber: number;
-  severity: "error" | "warning";
-  category: string;
-  issue: string;
-  votingBooth: string;
-  memberName: string;
-  memberPhone: string;
-  endUserName: string;
-  endUserNumber: string;
-}
-
-interface MemberCountWarning {
-  votingBooth: string;
-  memberName: string;
-  memberPhone: string;
-  recipientCount: number;
-}
-
-interface PreviewResponse {
-  fileName: string;
-  missingHeaders: string[];
-  summary: {
-    totalDataRows: number;
-    validRows: number;
-    boothsCount: number;
-    membersCount: number;
-    recipientsCount: number;
-    invalidRowsCount: number;
-    duplicateRowsCount: number;
-    sharedNumberWarningsCount: number;
-    membersNotFiftyCount: number;
-  };
-  invalidRows: ProblemRow[];
-  duplicateRows: ProblemRow[];
-  sharedNumberWarnings: ProblemRow[];
-  memberCountWarnings: MemberCountWarning[];
-  problemRowsForDownload: ProblemRow[];
-}
+import {
+  parseAndValidateExcel,
+  type ExcelImportPreview,
+} from "@/lib/excel-import";
 
 export function ImportClient({ appName }: { appName: string }) {
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<PreviewResponse | null>(null);
+  const [preview, setPreview] = useState<ExcelImportPreview | null>(null);
   const [activeTab, setActiveTab] = useState<
     "invalid" | "duplicates" | "shared" | "counts"
   >("invalid");
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [committing, setCommitting] = useState(false);
+  const [commitProgress, setCommitProgress] = useState("");
   const [error, setError] = useState("");
   const [commitSuccess, setCommitSuccess] = useState<string>("");
 
@@ -60,73 +25,83 @@ export function ImportClient({ appName }: { appName: string }) {
     setFile(selectedFile);
     setError("");
     setCommitSuccess("");
+    setCommitProgress("");
     setPreview(null);
     setLoadingPreview(true);
 
     try {
-      const fd = new FormData();
-      fd.set("file", selectedFile);
-
-      const res = await fetch("/api/admin/import/preview", {
-        method: "POST",
-        body: fd,
-      });
-      const json = (await res.json()) as PreviewResponse & { error?: string };
-
-      if (!res.ok) {
-        setError(json.error || "Could not preview file.");
-        return;
-      }
-
-      setPreview(json);
-      if (json.invalidRows.length > 0) setActiveTab("invalid");
-      else if (json.duplicateRows.length > 0) setActiveTab("duplicates");
-      else if (json.sharedNumberWarnings.length > 0) setActiveTab("shared");
-      else if (json.memberCountWarnings.length > 0) setActiveTab("counts");
-    } catch {
-      setError("Network error while reading file.");
+      const arrayBuf = await selectedFile.arrayBuffer();
+      const parsed = parseAndValidateExcel(arrayBuf);
+      setPreview(parsed);
+      if (parsed.invalidRows.length > 0) setActiveTab("invalid");
+      else if (parsed.duplicateRows.length > 0) setActiveTab("duplicates");
+      else if (parsed.sharedNumberWarnings.length > 0) setActiveTab("shared");
+      else if (parsed.memberCountWarnings.length > 0) setActiveTab("counts");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not parse spreadsheet."
+      );
     } finally {
       setLoadingPreview(false);
     }
   }
 
   async function handleCommit() {
-    if (!file || !preview || preview.summary.validRows === 0) return;
+    if (!preview || preview.validRows.length === 0) return;
     setCommitting(true);
     setError("");
     setCommitSuccess("");
 
+    const BATCH_SIZE = 1500;
+    const rows = preview.validRows;
+    const totalBatches = Math.ceil(rows.length / BATCH_SIZE);
+
+    let totalMembersCreated = 0;
+    let totalMembersUpdated = 0;
+    let totalRecipientsUpserted = 0;
+
     try {
-      const fd = new FormData();
-      fd.set("file", file);
+      for (let i = 0; i < totalBatches; i++) {
+        setCommitProgress(`Importing batch ${i + 1} of ${totalBatches}...`);
+        const batch = rows.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
 
-      const res = await fetch("/api/admin/import/commit", {
-        method: "POST",
-        body: fd,
-      });
-      const json = (await res.json()) as {
-        error?: string;
-        result?: {
-          boothsUpserted: number;
-          membersCreated: number;
-          membersUpdated: number;
-          recipientsUpserted: number;
+        const res = await fetch("/api/admin/import/commit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rows: batch }),
+        });
+
+        const json = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          result?: {
+            boothsUpserted: number;
+            membersCreated: number;
+            membersUpdated: number;
+            recipientsUpserted: number;
+          };
         };
-      };
 
-      if (!res.ok) {
-        setError(json.error || "Import failed.");
-        return;
+        if (!res.ok) {
+          setError(
+            json.error || `Import failed on batch ${i + 1} of ${totalBatches}.`
+          );
+          return;
+        }
+
+        const r = json.result!;
+        totalMembersCreated += r.membersCreated;
+        totalMembersUpdated += r.membersUpdated;
+        totalRecipientsUpserted += r.recipientsUpserted;
       }
 
-      const r = json.result!;
       setCommitSuccess(
-        `Import complete: ${r.boothsUpserted} booths, ${r.membersCreated} new members created, ${r.membersUpdated} existing members updated (all tokens kept), ${r.recipientsUpserted} recipients upserted.`
+        `Import complete: ${preview.summary.boothsCount} booths, ${totalMembersCreated} new members created, ${totalMembersUpdated} member updates (all existing tokens kept), ${totalRecipientsUpserted} recipients upserted.`
       );
     } catch {
       setError("Network error while saving import.");
     } finally {
       setCommitting(false);
+      setCommitProgress("");
     }
   }
 
@@ -177,14 +152,16 @@ export function ImportClient({ appName }: { appName: string }) {
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D3DED9] bg-[#F8FAF9] px-6 py-10 text-center transition-colors hover:border-[#0B3D36]">
             <Upload className="h-8 w-8 text-[#0B3D36] mb-3" />
             <span className="text-base font-bold text-[#0E2A26]">
-              {file ? file.name : "Choose an Excel (.xlsx / .xls) or CSV file"}
+              {file
+                ? file.name
+                : "Choose an Excel (.xlsx / .xls), Apple Numbers (.numbers), or CSV file"}
             </span>
             <span className="mt-1 text-sm text-[#55706A]">
-              Preview runs automatically before anything is written to the database
+              Preview runs in your browser before anything is written to the database
             </span>
             <input
               type="file"
-              accept=".xlsx,.xls,.csv"
+              accept=".xlsx,.xls,.csv,.numbers"
               className="hidden"
               onChange={(e) => {
                 const chosen = e.target.files?.[0];
@@ -309,7 +286,9 @@ export function ImportClient({ appName }: { appName: string }) {
                   onClick={() => void handleCommit()}
                   className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#138A4E] px-6 py-2 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
-                  {committing ? "Importing..." : "Confirm & Import"}
+                  {committing
+                    ? commitProgress || "Importing..."
+                    : "Confirm & Import"}
                 </button>
               </div>
             </div>

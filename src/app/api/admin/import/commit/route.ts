@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { commitImportRows } from "@/lib/excel-commit";
-import { parseAndValidateExcel } from "@/lib/excel-import";
+import {
+  parseAndValidateExcel,
+  type ValidImportRow,
+} from "@/lib/excel-import";
 
 export async function POST(request: Request) {
   if (!(await isAdminAuthenticated())) {
@@ -9,6 +12,26 @@ export async function POST(request: Request) {
   }
 
   try {
+    const contentType = request.headers.get("content-type") ?? "";
+
+    // Chunked JSON batch upload from browser (avoids Vercel 4.5 MB body limit)
+    if (contentType.includes("application/json")) {
+      const body = (await request.json().catch(() => ({}))) as {
+        rows?: ValidImportRow[];
+      };
+
+      if (!Array.isArray(body.rows) || body.rows.length === 0) {
+        return NextResponse.json(
+          { error: "No valid rows provided in batch." },
+          { status: 400 }
+        );
+      }
+
+      const result = await commitImportRows(body.rows);
+      return NextResponse.json({ ok: true, result });
+    }
+
+    // Fallback FormData file upload
     const formData = await request.formData();
     const file = formData.get("file");
 
