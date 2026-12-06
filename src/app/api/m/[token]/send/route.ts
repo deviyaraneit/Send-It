@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { enforceRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { getAuthenticatedMemberEmail } from "@/lib/supabase-server-auth";
+import { getSessionMemberIds } from "@/lib/member-session";
 import { getTodayIST } from "@/lib/time";
 
 interface SendRequestBody {
@@ -48,17 +48,17 @@ export async function POST(
       );
     }
 
-    const authEmail = await getAuthenticatedMemberEmail();
-    if (!authEmail) {
+    const sessionIds = await getSessionMemberIds();
+    if (sessionIds.length === 0) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const supabase = getSupabaseAdmin();
 
-    // 1. Verify active member owns token and matches signed-in Google email
+    // 1. Verify active member owns token and is the signed-in member
     const { data: member, error: memberErr } = await supabase
       .from("members")
-      .select("id, active, email")
+      .select("id, active")
       .eq("token", token)
       .maybeSingle();
 
@@ -66,7 +66,7 @@ export async function POST(
       return NextResponse.json({ error: "Link not found" }, { status: 404 });
     }
 
-    if (!member.email || member.email.trim().toLowerCase() !== authEmail) {
+    if (!sessionIds.includes(member.id)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

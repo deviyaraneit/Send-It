@@ -30,7 +30,8 @@ export async function enforceRateLimit(
   namespace: string,
   identifier: string,
   limit: number,
-  windowSeconds: number
+  windowSeconds: number,
+  options: { failClosed?: boolean } = {}
 ): Promise<RateLimitResult> {
   const hashedKey = `${namespace}:${hashRateLimitKey(identifier)}`;
   const supabase = getSupabaseAdmin();
@@ -46,8 +47,8 @@ export async function enforceRateLimit(
     // while logging only the non-sensitive namespace.
     console.error(`[rate-limit] RPC check failed for ${namespace}`);
     return {
-      allowed: true,
-      remaining: limit,
+      allowed: !options.failClosed,
+      remaining: options.failClosed ? 0 : limit,
       resetAt: new Date(Date.now() + windowSeconds * 1000).toISOString(),
     };
   }

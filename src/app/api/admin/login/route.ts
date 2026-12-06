@@ -9,7 +9,9 @@ import { enforceRateLimit, getClientIp } from "@/lib/rate-limit";
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);
-    const rate = await enforceRateLimit("admin-login", ip, 10, 900);
+    const rate = await enforceRateLimit("admin-login", ip, 10, 900, {
+      failClosed: true,
+    });
     if (!rate.allowed) {
       return NextResponse.json(
         { error: "Too many login attempts. Please try again in 15 minutes." },

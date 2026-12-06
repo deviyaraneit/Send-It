@@ -5,7 +5,7 @@ import { MemberAccessNotice } from "@/components/member/MemberAccessNotice";
 import { MemberDashboardClient } from "@/components/member/MemberDashboardClient";
 import { loadMemberDashboardPayload } from "@/lib/member-dashboard";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { getAuthenticatedMemberEmail } from "@/lib/supabase-server-auth";
+import { getSessionMemberIds } from "@/lib/member-session";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +38,8 @@ export default async function MemberPage({
     return <LinkNotFound />;
   }
 
-  const authEmail = await getAuthenticatedMemberEmail();
-  if (!authEmail) {
+  const sessionIds = await getSessionMemberIds();
+  if (sessionIds.length === 0) {
     redirect(`/m/login?next=${encodeURIComponent(`/m/${token}`)}`);
   }
 
@@ -55,16 +55,11 @@ export default async function MemberPage({
     return <LinkNotFound />;
   }
 
-  if (!member.email || member.email.trim().toLowerCase() !== authEmail) {
+  if (!sessionIds.includes(member.id)) {
     return (
       <MemberAccessNotice
-        title="Account mismatch"
-        message={
-          member.email
-            ? "This outreach link belongs to a different pre-registered Google account."
-            : "This member does not have a pre-registered Google email yet. Ask your coordinator to add it in Admin → Members."
-        }
-        signedInEmail={authEmail}
+        title="Access not authorized"
+        message="This list belongs to a different member. Sign out and sign in with your own username and contact number."
         nextPath={`/m/${token}`}
       />
     );

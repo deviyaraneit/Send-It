@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LocalGreeting } from "@/components/member/LocalGreeting";
 import { MemberAccessNotice } from "@/components/member/MemberAccessNotice";
 import { MemberDashboardClient } from "@/components/member/MemberDashboardClient";
 import { loadMemberDashboardPayload } from "@/lib/member-dashboard";
+import { getSessionMemberIds } from "@/lib/member-session";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { getAuthenticatedMemberEmail } from "@/lib/supabase-server-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -14,34 +15,71 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+type MemberRow = {
+  id: string;
+  name: string;
+  token: string;
+  email: string | null;
+  active: boolean;
+  booths: { name: string } | { name: string }[] | null;
+};
+
+function boothNameOf(m: MemberRow): string {
+  const b = Array.isArray(m.booths) ? m.booths[0] : m.booths;
+  return b?.name ?? "";
+}
+
 export default async function MemberHomePage() {
-  const email = await getAuthenticatedMemberEmail();
-  if (!email) {
+  const memberIds = await getSessionMemberIds();
+  if (memberIds.length === 0) {
     redirect("/m/login?next=/m");
   }
 
   const supabase = getSupabaseAdmin();
-  const { data: member, error } = await supabase
+  const { data, error } = await supabase
     .from("members")
     .select("id, name, token, email, active, booths(name)")
-    .ilike("email", email)
-    .maybeSingle();
+    .in("id", memberIds)
+    .eq("active", true);
 
-  if (error || !member || !member.active) {
+  const members = (data ?? []) as unknown as MemberRow[];
+
+  if (error || members.length === 0) {
     return (
       <MemberAccessNotice
         title="Access not authorized"
-        message="This Google account is not registered to an active member. Ask your coordinator to add your Gmail address."
-        signedInEmail={email}
-        nextPath="/m"
+        message="Your account is not active. Ask your coordinator for help, or sign in again."
       />
     );
   }
 
-  const boothObj = Array.isArray(member.booths)
-    ? member.booths[0]
-    : (member.booths as { name: string } | null);
-  const boothName = boothObj?.name ?? "";
+  // Same person covering more than one booth: let them pick a list
+  if (members.length > 1) {
+    return (
+      <main className="min-h-screen bg-[#F1F5F3] px-4 py-10">
+        <div className="mx-auto max-w-md rounded-3xl border border-[#D3DED9] bg-white p-6">
+          <h1 className="mb-1 text-xl font-bold text-[#0E2A26]">Choose your list</h1>
+          <p className="mb-5 text-sm text-[#55706A]">
+            You are assigned to more than one booth.
+          </p>
+          <div className="space-y-3">
+            {members.map((m) => (
+              <Link
+                key={m.id}
+                href={`/m/${m.token}`}
+                className="block rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 py-3 font-semibold text-[#0B3D36]"
+              >
+                {boothNameOf(m) || m.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const member = members[0];
+  const boothName = boothNameOf(member);
 
   const payload = await loadMemberDashboardPayload({
     id: member.id,

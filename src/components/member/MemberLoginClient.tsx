@@ -1,63 +1,58 @@
 "use client";
 
-import { useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { useState, type FormEvent } from "react";
 
 export function MemberLoginClient({
   appName,
   nextPath,
-  initialError,
 }: {
   appName: string;
   nextPath: string;
-  initialError?: string;
 }) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(initialError ?? "");
+  const [error, setError] = useState("");
 
-  async function handleGoogleLogin() {
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
     setError("");
     setLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient();
-      const safeNext = nextPath.startsWith("/m") ? nextPath : "/m";
-      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
-
-      const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo,
-          queryParams: {
-            prompt: "select_account",
-          },
-        },
+      const res = await fetch("/api/m/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
       });
-
-      if (oauthErr) {
-        setError(oauthErr.message);
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setError(data.error ?? "Could not sign in.");
         setLoading(false);
+        return;
       }
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not start Google sign-in."
-      );
+      window.location.href = nextPath;
+    } catch {
+      setError("Network error. Please try again.");
       setLoading(false);
     }
   }
 
   return (
     <main className="min-h-screen bg-[#F1F5F3] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm rounded-3xl border border-[#D3DED9] bg-white p-8 text-center">
-        <div className="inline-flex items-center justify-center rounded-full bg-[#DDF2E6] px-4 py-1.5 text-sm font-semibold text-[#0B5F36] mb-4">
-          {appName}
+      <form
+        onSubmit={(e) => void handleSubmit(e)}
+        className="w-full max-w-sm rounded-3xl border border-[#D3DED9] bg-white p-8"
+      >
+        <div className="text-center">
+          <div className="inline-flex items-center justify-center rounded-full bg-[#DDF2E6] px-4 py-1.5 text-sm font-semibold text-[#0B5F36] mb-4">
+            {appName}
+          </div>
+          <h1 className="text-2xl font-bold text-[#0E2A26] mb-2">Member Sign In</h1>
+          <p className="text-sm text-[#55706A] mb-6">
+            Username is your first and last name together (for example
+            kishanrevankar). Password is your contact number.
+          </p>
         </div>
-        <h1 className="text-2xl font-bold text-[#0E2A26] mb-2">
-          Member Sign In
-        </h1>
-        <p className="text-sm text-[#55706A] mb-7">
-          Sign in with your pre-registered Google account to view today&apos;s
-          outreach list.
-        </p>
 
         {error && (
           <div className="mb-5 rounded-2xl bg-[#FDF3E3] px-4 py-3 text-sm font-medium text-[#8A5200]">
@@ -65,21 +60,43 @@ export function MemberLoginClient({
           </div>
         )}
 
+        <label className="mb-1 block text-sm font-semibold text-[#0E2A26]" htmlFor="username">
+          Username
+        </label>
+        <input
+          id="username"
+          type="text"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          required
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          className="mb-4 min-h-[48px] w-full rounded-2xl border border-[#D3DED9] px-4 text-base outline-none focus:border-[#0B3D36]"
+        />
+
+        <label className="mb-1 block text-sm font-semibold text-[#0E2A26]" htmlFor="password">
+          Password (contact number)
+        </label>
+        <input
+          id="password"
+          type="tel"
+          inputMode="numeric"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="mb-6 min-h-[48px] w-full rounded-2xl border border-[#D3DED9] px-4 text-base outline-none focus:border-[#0B3D36]"
+        />
+
         <button
-          type="button"
+          type="submit"
           disabled={loading}
-          onClick={() => void handleGoogleLogin()}
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-full border border-[#D3DED9] bg-[#0B3D36] px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#0B3D36] px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
         >
-          <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              fill="#FFFFFF"
-              d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"
-            />
-          </svg>
-          <span>{loading ? "Redirecting to Google..." : "Continue with Google"}</span>
+          {loading ? "Signing in..." : "Sign in"}
         </button>
-      </div>
+      </form>
     </main>
   );
 }

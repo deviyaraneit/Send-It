@@ -240,3 +240,14 @@ test("parseAndValidateExcel maps Poriem Booth/Voter columns and member_email", (
   assert.equal(preview.validRows[0].votingBooth, "Booth 1 - V.P. PARYE");
   assert.equal(preview.validRows[0].memberEmail, "mayusha@gmail.com");
 });
+
+test("member login usernames match first+last or full name, ignoring case and symbols", async () => {
+  const { usernameMatches, normalizeUsername } = await import("../src/lib/member-login");
+  assert.equal(usernameMatches("Kishan Revankar", "kishanrevankar"), true);
+  assert.equal(usernameMatches("Kishan Revankar", " Kishan Revankar "), true);
+  assert.equal(usernameMatches("Navnath K Gawas", "navnathgawas"), true);
+  assert.equal(usernameMatches("Navnath K Gawas", "navnathkgawas"), true);
+  assert.equal(usernameMatches("Kishan Revankar", "kishan"), false);
+  assert.equal(usernameMatches("Kishan Revankar", ""), false);
+  assert.equal(normalizeUsername("Ki-shan_Rev 12"), "kishanrev");
+});

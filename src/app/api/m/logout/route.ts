@@ -1,12 +1,8 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerAuthClient } from "@/lib/supabase-server-auth";
+import { MEMBER_COOKIE_NAME } from "@/lib/member-session";
 
 export async function POST() {
-  try {
-    const supabase = await createSupabaseServerAuthClient();
-    await supabase.auth.signOut();
-  } catch {
-    // Ignore sign-out errors if session already expired
-  }
-  return NextResponse.json({ ok: true });
+  const response = NextResponse.json({ ok: true });
+  response.cookies.set(MEMBER_COOKIE_NAME, "", { path: "/", maxAge: 0 });
+  return response;
 }

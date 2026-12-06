@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { MemberLoginClient } from "@/components/member/MemberLoginClient";
+import { getSessionMemberIds } from "@/lib/member-session";
 import { getAppSettings } from "@/lib/settings";
-import { getAuthenticatedMemberEmail } from "@/lib/supabase-server-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -14,12 +14,12 @@ export const metadata: Metadata = {
 export default async function MemberLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string }>;
 }) {
-  const [params, settings, email] = await Promise.all([
+  const [params, settings, memberIds] = await Promise.all([
     searchParams,
     getAppSettings(),
-    getAuthenticatedMemberEmail(),
+    getSessionMemberIds(),
   ]);
 
   const nextPath =
@@ -27,20 +27,9 @@ export default async function MemberLoginPage({
       ? params.next
       : "/m";
 
-  if (email && !params.error) {
+  if (memberIds.length > 0) {
     redirect(nextPath);
   }
 
-  const initialError =
-    params.error === "auth_failed"
-      ? "Google sign-in could not be completed. Please try again."
-      : undefined;
-
-  return (
-    <MemberLoginClient
-      appName={settings.app_name}
-      nextPath={nextPath}
-      initialError={initialError}
-    />
-  );
+  return <MemberLoginClient appName={settings.app_name} nextPath={nextPath} />;
 }
