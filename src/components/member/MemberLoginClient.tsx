@@ -49,8 +49,8 @@ export function MemberLoginClient({
           </div>
           <h1 className="text-2xl font-bold text-[#0E2A26] mb-2">Member Sign In</h1>
           <p className="text-sm text-[#55706A] mb-6">
-            Username is your first and last name together (for example
-            kishanrevankar). Password is your contact number.
+            Username is your first and last name together. Password is your
+            contact number.
           </p>
         </div>
 

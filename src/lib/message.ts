@@ -3,7 +3,7 @@ import type { AppSettings } from "./types";
 export const DEFAULT_SETTINGS: AppSettings = {
   app_name: "Send It",
   behind_threshold: 50,
-  message_template: "Hi {name}, {caption}\n\n{image_url}",
+  message_template: "Hi {name},\n\n{caption}\n\n{image_url}",
   stop_line: "",
 };
 
