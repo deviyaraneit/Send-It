@@ -43,8 +43,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const baseUrl = getPublicBaseUrl();
   const pageUrl = `${baseUrl}/i/${encodeURIComponent(campaign.image_slug)}`;
   const imageUrl = getCampaignImagePublicUrl(campaign.image_path);
-  const title = `${settings.app_name} — ${formatDateIST(campaign.date)}`;
-  const description = campaign.caption.slice(0, 200);
+  const title = campaign.title?.trim() || settings.public_name;
+  const description =
+    campaign.description?.trim() || campaign.caption.slice(0, 200);
 
   return {
     title,
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url: pageUrl,
       type: "website",
-      siteName: settings.app_name,
+      siteName: settings.public_name,
       images: [
         {
           url: imageUrl,
@@ -94,11 +95,11 @@ export default async function CampaignImagePage({ params }: PageProps) {
   return (
     <main className="min-h-screen bg-[#F1F5F3] px-4 py-6 sm:py-10">
       <article className="mx-auto max-w-xl overflow-hidden rounded-3xl border border-[#D3DED9] bg-white">
-        <div className="bg-[#0B3D36] px-5 py-3.5 text-white flex items-center justify-between">
-          <span className="text-sm font-semibold tracking-wide text-[#8FE3B5]">
-            {settings.app_name}
+        <div className="bg-[#F47216] px-5 py-3.5 text-white flex items-center justify-between">
+          <span className="text-sm font-bold tracking-wide text-white">
+            {settings.public_name}
           </span>
-          <span className="text-sm text-white/85">
+          <span className="text-sm font-medium text-white">
             {formatDateIST(campaign.date)}
           </span>
         </div>

@@ -19,6 +19,7 @@ export function SettingsClient({
   baseUrl: string;
 }) {
   const [appName, setAppName] = useState(initialSettings.app_name);
+  const [publicName, setPublicName] = useState(initialSettings.public_name);
   const [behindThreshold, setBehindThreshold] = useState(
     String(initialSettings.behind_threshold)
   );
@@ -58,6 +59,7 @@ export function SettingsClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           app_name: appName,
+          public_name: publicName,
           behind_threshold: Number(behindThreshold),
           message_template: messageTemplate,
           stop_line: stopLine,
@@ -74,6 +76,7 @@ export function SettingsClient({
 
       if (json.settings) {
         setAppName(json.settings.app_name);
+        setPublicName(json.settings.public_name);
         setBehindThreshold(String(json.settings.behind_threshold));
         setMessageTemplate(json.settings.message_template);
         setStopLine(json.settings.stop_line);
@@ -106,6 +109,19 @@ export function SettingsClient({
               required
               value={appName}
               onChange={(e) => setAppName(e.target.value)}
+              className="min-h-[46px] w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-base"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
+              Name shown on the public link page
+            </label>
+            <input
+              type="text"
+              required
+              value={publicName}
+              onChange={(e) => setPublicName(e.target.value)}
               className="min-h-[46px] w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-base"
             />
           </div>

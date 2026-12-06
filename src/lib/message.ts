@@ -2,6 +2,7 @@ import type { AppSettings } from "./types";
 
 export const DEFAULT_SETTINGS: AppSettings = {
   app_name: "Send It",
+  public_name: "Dr. Deviya Rane",
   behind_threshold: 50,
   message_template: "Hi {name},\n\n{caption}\n\n{image_url}",
   stop_line: "",

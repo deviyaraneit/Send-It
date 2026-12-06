@@ -18,6 +18,7 @@ export async function PUT(request: Request) {
 
   const body = (await request.json().catch(() => ({}))) as {
     app_name?: string;
+    public_name?: string;
     behind_threshold?: number;
     message_template?: string;
     stop_line?: string;
@@ -35,6 +36,7 @@ export async function PUT(request: Request) {
 
   const updated = await updateAppSettings({
     app_name: body.app_name,
+    public_name: body.public_name,
     behind_threshold:
       body.behind_threshold !== undefined
         ? Number(body.behind_threshold)

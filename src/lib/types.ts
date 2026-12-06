@@ -27,6 +27,8 @@ export interface Campaign {
   id: string;
   date: string;
   caption: string;
+  title: string | null;
+  description: string | null;
   image_path: string;
   image_slug: string;
   image_width: number;
@@ -37,6 +39,7 @@ export interface Campaign {
 
 export interface AppSettings {
   app_name: string;
+  public_name: string;
   behind_threshold: number;
   message_template: string;
   stop_line: string;

@@ -16,6 +16,8 @@ interface CampaignRow {
   id: string;
   date: string;
   caption: string;
+  title: string | null;
+  description: string | null;
   image_path: string;
   image_slug: string;
   image_width: number;
@@ -58,6 +60,10 @@ export function CampaignsClient({
   // Edit modal state
   const [editing, setEditing] = useState<CampaignRow | null>(null);
   const [editCaption, setEditCaption] = useState("");
+  const [editTitle, setEditTitle] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [editDescription, setEditDescription] = useState("");
   const [editImageFile, setEditImageFile] = useState<File | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -90,6 +96,8 @@ export function CampaignsClient({
     try {
       const fd = new FormData();
       fd.set("date", date);
+      fd.set("title", title);
+      fd.set("description", description);
       fd.set("caption", caption);
       fd.set("image", imageFile);
 
@@ -111,6 +119,8 @@ export function CampaignsClient({
         ? ` (${Math.round(json.campaign.processedBytes / 1024)} KB)`
         : "";
       setSuccess(`Campaign created for ${date}${kb}.`);
+      setTitle("");
+      setDescription("");
       setCaption("");
       setImageFile(null);
       if (json.campaign) {
@@ -133,6 +143,8 @@ export function CampaignsClient({
 
     try {
       const fd = new FormData();
+      fd.set("title", editTitle);
+      fd.set("description", editDescription);
       fd.set("caption", editCaption);
       if (editImageFile) {
         fd.set("image", editImageFile);
@@ -225,6 +237,34 @@ export function CampaignsClient({
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 className="min-h-[46px] w-full sm:w-64 rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-sm text-[#0E2A26] focus:border-[#0B3D36] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
+                Preview Title
+              </label>
+              <input
+                type="text"
+                maxLength={80}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Shown in bold on the link preview card"
+                className="min-h-[46px] w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-base text-[#0E2A26] focus:border-[#0B3D36] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
+                Preview Description
+              </label>
+              <textarea
+                rows={2}
+                maxLength={300}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Shown under the title on the link preview card (leave blank to use the start of the caption)"
+                className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] p-4 text-base text-[#0E2A26] focus:border-[#0B3D36] focus:outline-none"
               />
             </div>
 
@@ -444,6 +484,8 @@ export function CampaignsClient({
                   onClick={() => {
                     setEditing(c);
                     setEditCaption(c.caption);
+                    setEditTitle(c.title ?? "");
+                    setEditDescription(c.description ?? "");
                     setEditImageFile(null);
                   }}
                   className="inline-flex min-h-[44px] w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#D3DED9] px-4 py-2 text-sm font-semibold text-[#0E2A26] hover:bg-[#F1F5F3]"
@@ -480,6 +522,34 @@ export function CampaignsClient({
             </div>
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-[#0E2A26] mb-1">
+                  Preview Title
+                </label>
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  placeholder="Shown in bold on the link preview card"
+                  className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-3.5 py-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-[#0E2A26] mb-1">
+                  Preview Description
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={300}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  placeholder="Shown under the title on the link preview card"
+                  className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] p-3.5 text-sm"
+                />
+              </div>
+
               <div>
                 <label className="block text-sm font-semibold text-[#0E2A26] mb-1">
                   Caption

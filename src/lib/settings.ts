@@ -17,6 +17,8 @@ export async function getAppSettings(): Promise<AppSettings> {
 
     return {
       app_name: map.get("app_name")?.trim() || DEFAULT_SETTINGS.app_name,
+      public_name:
+        map.get("public_name")?.trim() || DEFAULT_SETTINGS.public_name,
       behind_threshold:
         Number.isFinite(parsedThreshold) &&
         parsedThreshold >= 0 &&
@@ -43,6 +45,13 @@ export async function updateAppSettings(
     entries.push({
       key: "app_name",
       value: next.app_name.trim() || DEFAULT_SETTINGS.app_name,
+      updated_at: now,
+    });
+  }
+  if (next.public_name !== undefined) {
+    entries.push({
+      key: "public_name",
+      value: next.public_name.trim() || DEFAULT_SETTINGS.public_name,
       updated_at: now,
     });
   }

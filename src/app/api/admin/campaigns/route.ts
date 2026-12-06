@@ -34,6 +34,9 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const date = String(formData.get("date") ?? "").trim();
     const caption = String(formData.get("caption") ?? "").trim();
+    const title = String(formData.get("title") ?? "").trim().slice(0, 80) || null;
+    const description =
+      String(formData.get("description") ?? "").trim().slice(0, 300) || null;
     const image = formData.get("image");
 
     if (!isValidDateString(date)) {
@@ -100,6 +103,8 @@ export async function POST(request: Request) {
       .insert({
         date,
         caption,
+        title,
+        description,
         image_path: imagePath,
         image_slug: slug,
         image_width: processed.width,

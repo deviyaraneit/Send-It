@@ -32,6 +32,9 @@ export async function PATCH(
     const current = existing as Campaign;
     const formData = await request.formData();
     const caption = String(formData.get("caption") ?? "").trim();
+    const title = String(formData.get("title") ?? "").trim().slice(0, 80) || null;
+    const description =
+      String(formData.get("description") ?? "").trim().slice(0, 300) || null;
     const image = formData.get("image");
 
     if (!caption) {
@@ -41,7 +44,7 @@ export async function PATCH(
       );
     }
 
-    const updates: Partial<Campaign> = { caption };
+    const updates: Partial<Campaign> = { caption, title, description };
     let oldPathToDelete: string | null = null;
     let processedBytes: number | undefined;
 
