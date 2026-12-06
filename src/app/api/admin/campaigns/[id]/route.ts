@@ -4,7 +4,7 @@ import { getPublicBaseUrl } from "@/lib/env";
 import { processCampaignImage } from "@/lib/image";
 import { buildImagePageUrl } from "@/lib/message";
 import { getCampaignImagePublicUrl, getSupabaseAdmin } from "@/lib/supabase";
-import { generateCampaignSlug } from "@/lib/tokens";
+import { buildCampaignSlugBase, uniqueCampaignSlug } from "@/lib/campaign-slug";
 import type { Campaign } from "@/lib/types";
 
 export async function PATCH(
@@ -54,7 +54,10 @@ export async function PATCH(
       processedBytes = processed.sizeBytes;
 
       // Fresh slug ensures WhatsApp never serves a stale cached link preview
-      const newSlug = generateCampaignSlug(current.date);
+      const newSlug = await uniqueCampaignSlug(
+        supabase,
+        buildCampaignSlugBase(title ?? current.title, current.date)
+      );
       const newPath = `campaigns/${current.date}/${newSlug}.jpg`;
 
       const { error: uploadErr } = await supabase.storage
@@ -109,6 +112,50 @@ export async function PATCH(
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to update campaign.";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}
+
+export async function DELETE(
+  _request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { id } = await context.params;
+    const supabase = getSupabaseAdmin();
+
+    const { data: existing, error: fetchErr } = await supabase
+      .from("campaigns")
+      .select("id, image_path")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (fetchErr || !existing) {
+      return NextResponse.json({ error: "Campaign not found" }, { status: 404 });
+    }
+
+    // Sends and send events for this campaign are removed by ON DELETE CASCADE
+    const { error: deleteErr } = await supabase
+      .from("campaigns")
+      .delete()
+      .eq("id", id);
+
+    if (deleteErr) {
+      return NextResponse.json({ error: deleteErr.message }, { status: 500 });
+    }
+
+    await supabase.storage
+      .from("campaign-images")
+      .remove([existing.image_path as string]);
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to delete campaign.";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }

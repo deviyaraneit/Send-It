@@ -251,3 +251,12 @@ test("member login usernames match first+last or full name, ignoring case and sy
   assert.equal(usernameMatches("Kishan Revankar", ""), false);
   assert.equal(normalizeUsername("Ki-shan_Rev 12"), "kishanrev");
 });
+
+test("campaign slugs are readable and safe", async () => {
+  const { buildCampaignSlugBase, slugify } = await import("../src/lib/campaign-slug");
+  assert.equal(buildCampaignSlugBase("Community Update!", "2026-12-06"), "community-update-6-dec-2026");
+  assert.equal(buildCampaignSlugBase("", "2026-01-15"), "update-15-jan-2026");
+  assert.equal(buildCampaignSlugBase("नमस्कार", "2026-03-02"), "update-2-mar-2026");
+  assert.equal(buildCampaignSlugBase(null, "2026-11-30"), "update-30-nov-2026");
+  assert.equal(slugify("Café & Co. — Day 1"), "cafe-and-co-day-1");
+});

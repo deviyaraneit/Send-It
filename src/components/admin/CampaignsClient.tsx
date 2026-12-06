@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
-import { ExternalLink, Pencil, Plus, Send, Check, X } from "lucide-react";
+import { ExternalLink, Pencil, Plus, Send, Check, X, Trash2 } from "lucide-react";
 import { AdminShell } from "./AdminShell";
 import {
   buildImagePageUrl,
@@ -131,6 +131,31 @@ export function CampaignsClient({
       setError("Network error while creating campaign.");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleDelete(c: CampaignRow) {
+    const ok = window.confirm(
+      `Delete the campaign for ${c.date}?\n\nThis permanently removes the campaign, its image, its link, and all sent/not-sent records for that day. Members will no longer see it. This cannot be undone.`
+    );
+    if (!ok) return;
+
+    setError("");
+    setSuccess("");
+    try {
+      const res = await fetch(`/api/admin/campaigns/${c.id}`, {
+        method: "DELETE",
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setError(json.error || "Could not delete campaign.");
+        return;
+      }
+      setSuccess(`Deleted campaign for ${c.date}.`);
+      setPreviewCampaignSlug((prev) => (prev === c.image_slug ? "" : prev));
+      await loadCampaigns();
+    } catch {
+      setError("Network error while deleting campaign.");
     }
   }
 
@@ -479,6 +504,7 @@ export function CampaignsClient({
                   </div>
                 </div>
 
+                <div className="flex w-full shrink-0 gap-2 sm:w-auto">
                 <button
                   type="button"
                   onClick={() => {
@@ -493,6 +519,15 @@ export function CampaignsClient({
                   <Pencil className="h-4 w-4" />
                   Edit
                 </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDelete(c)}
+                  className="inline-flex min-h-[44px] w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#F2C9C0] px-4 py-2 text-sm font-semibold text-[#B3261E] hover:bg-[#FDECEA]"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Delete
+                </button>
+                </div>
               </li>
             ))}
           </ul>

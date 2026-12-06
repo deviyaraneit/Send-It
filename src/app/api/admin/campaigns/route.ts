@@ -6,7 +6,7 @@ import { processCampaignImage } from "@/lib/image";
 import { buildImagePageUrl } from "@/lib/message";
 import { getCampaignImagePublicUrl, getSupabaseAdmin } from "@/lib/supabase";
 import { isValidDateString } from "@/lib/time";
-import { generateCampaignSlug } from "@/lib/tokens";
+import { buildCampaignSlugBase, uniqueCampaignSlug } from "@/lib/campaign-slug";
 import type { Campaign } from "@/lib/types";
 
 export async function GET(request: Request) {
@@ -81,7 +81,10 @@ export async function POST(request: Request) {
     const rawBuffer = Buffer.from(await image.arrayBuffer());
     const processed = await processCampaignImage(rawBuffer);
 
-    const slug = generateCampaignSlug(date);
+    const slug = await uniqueCampaignSlug(
+      supabase,
+      buildCampaignSlugBase(title, date)
+    );
     const imagePath = `campaigns/${date}/${slug}.jpg`;
 
     const { error: uploadErr } = await supabase.storage
