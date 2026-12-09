@@ -21,15 +21,15 @@ export function MemberAccessNotice({
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF7F5] flex items-center justify-center px-5 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-[#E8DDD6] bg-white p-8 text-center">
-        <h1 className="text-xl font-bold text-[#1F140E] mb-2">{title}</h1>
-        <p className="text-sm text-[#6B5A50] mb-6">{message}</p>
+    <main className="min-h-screen bg-[#F1F5F3] flex items-center justify-center px-5 py-12">
+      <div className="w-full max-w-md rounded-3xl border border-[#D3DED9] bg-white p-8 text-center">
+        <h1 className="text-xl font-bold text-[#0E2A26] mb-2">{title}</h1>
+        <p className="text-sm text-[#55706A] mb-6">{message}</p>
         <button
           type="button"
           disabled={busy}
           onClick={() => void handleSignOut()}
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#7C2D12] px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0B3D36] px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           <LogOut className="h-4 w-4" />
           <span>{busy ? "Signing out..." : "Sign out & sign in again"}</span>

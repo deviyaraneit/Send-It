@@ -20,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${manrope.variable} h-full`}>
-      <body className="min-h-full bg-[#FAF7F5] text-[#1F140E] font-sans">
+      <body className="min-h-full bg-[#F1F5F3] text-[#0E2A26] font-sans">
         {children}
       </body>
     </html>

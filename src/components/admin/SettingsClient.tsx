@@ -98,10 +98,10 @@ export function SettingsClient({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleSave}
-          className="lg:col-span-7 rounded-3xl border border-[#E8DDD6] bg-white p-6 space-y-5"
+          className="lg:col-span-7 rounded-3xl border border-[#D3DED9] bg-white p-6 space-y-5"
         >
           <div>
-            <label className="block text-sm font-semibold text-[#1F140E] mb-1.5">
+            <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
               App Name
             </label>
             <input
@@ -109,12 +109,12 @@ export function SettingsClient({
               required
               value={appName}
               onChange={(e) => setAppName(e.target.value)}
-              className="min-h-[46px] w-full rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] px-4 text-base"
+              className="min-h-[46px] w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-base"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1F140E] mb-1.5">
+            <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
               Name shown on the public link page
             </label>
             <input
@@ -122,12 +122,12 @@ export function SettingsClient({
               required
               value={publicName}
               onChange={(e) => setPublicName(e.target.value)}
-              className="min-h-[46px] w-full rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] px-4 text-base"
+              className="min-h-[46px] w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-base"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1F140E] mb-1.5">
+            <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
               &ldquo;Behind&rdquo; Threshold (%)
             </label>
             <input
@@ -137,15 +137,15 @@ export function SettingsClient({
               required
               value={behindThreshold}
               onChange={(e) => setBehindThreshold(e.target.value)}
-              className="min-h-[46px] w-40 rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] px-4 text-base"
+              className="min-h-[46px] w-40 rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-base"
             />
-            <p className="mt-1 text-xs text-[#6B5A50]">
+            <p className="mt-1 text-xs text-[#55706A]">
               Booths and members below this percentage show &ldquo;Behind&rdquo;.
             </p>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1F140E] mb-1.5">
+            <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
               Message Template
             </label>
             <textarea
@@ -153,9 +153,9 @@ export function SettingsClient({
               required
               value={messageTemplate}
               onChange={(e) => setMessageTemplate(e.target.value)}
-              className="w-full rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] p-4 text-sm font-mono"
+              className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] p-4 text-sm font-mono"
             />
-            <p className="mt-1.5 text-xs text-[#6B5A50]">
+            <p className="mt-1.5 text-xs text-[#55706A]">
               Placeholders: <code>{"{name}"}</code>, <code>{"{member}"}</code>,{" "}
               <code>{"{caption}"}</code>, <code>{"{image_url}"}</code>, optional{" "}
               <code>{"{stop_line}"}</code>
@@ -163,7 +163,7 @@ export function SettingsClient({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1F140E] mb-1.5">
+            <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
               Optional Stop Line (blank by default)
             </label>
             <input
@@ -171,7 +171,7 @@ export function SettingsClient({
               value={stopLine}
               onChange={(e) => setStopLine(e.target.value)}
               placeholder="Leave blank to omit, or enter opt-out text if using {stop_line}"
-              className="min-h-[46px] w-full rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] px-4 text-sm"
+              className="min-h-[46px] w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-sm"
             />
           </div>
 
@@ -182,7 +182,7 @@ export function SettingsClient({
           )}
 
           {savedMsg && (
-            <div className="inline-flex items-center gap-2 rounded-2xl bg-[#FFEDD5] px-4 py-3 text-sm font-semibold text-[#9A3412]">
+            <div className="inline-flex items-center gap-2 rounded-2xl bg-[#DDF2E6] px-4 py-3 text-sm font-semibold text-[#0B5F36]">
               <Check className="h-4 w-4" />
               {savedMsg}
             </div>
@@ -192,23 +192,23 @@ export function SettingsClient({
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[48px] rounded-full bg-[#7C2D12] px-7 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="min-h-[48px] rounded-full bg-[#0B3D36] px-7 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {saving ? "Saving..." : "Save Settings"}
             </button>
           </div>
         </form>
 
-        <section className="lg:col-span-5 rounded-3xl border border-[#E8DDD6] bg-white p-6 space-y-4 h-fit">
-          <h2 className="text-lg font-bold text-[#1F140E]">
+        <section className="lg:col-span-5 rounded-3xl border border-[#D3DED9] bg-white p-6 space-y-4 h-fit">
+          <h2 className="text-lg font-bold text-[#0E2A26]">
             Live Template Preview
           </h2>
-          <div className="rounded-2xl border border-[#E8DDD6] bg-[#FFF7ED] p-4 whitespace-pre-wrap text-sm text-[#1F140E]">
+          <div className="rounded-2xl border border-[#D3DED9] bg-[#EFFAF3] p-4 whitespace-pre-wrap text-sm text-[#0E2A26]">
             {previewText}
           </div>
 
-          <div className="pt-2 border-t border-[#E8DDD6] space-y-2.5">
-            <label className="block text-sm font-semibold text-[#1F140E]">
+          <div className="pt-2 border-t border-[#D3DED9] space-y-2.5">
+            <label className="block text-sm font-semibold text-[#0E2A26]">
               Send test to my number
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -217,20 +217,20 @@ export function SettingsClient({
                 value={testPhone}
                 onChange={(e) => setTestPhone(e.target.value)}
                 placeholder="10-digit or 91XXXXXXXXXX"
-                className="min-h-[44px] flex-1 rounded-full border border-[#E8DDD6] bg-[#FCF9F7] px-4 text-sm"
+                className="min-h-[44px] flex-1 rounded-full border border-[#D3DED9] bg-[#F8FAF9] px-4 text-sm"
               />
               {normalizedTest.valid ? (
                 <a
                   href={buildWhatsAppLink(normalizedTest.phone, previewText)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#F47216] px-5 py-2 text-sm font-bold text-white"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#138A4E] px-5 py-2 text-sm font-bold text-white"
                 >
                   <Send className="h-4 w-4" />
                   Test
                 </a>
               ) : (
-                <span className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#EFE9E4] px-4 text-xs font-semibold text-[#6B5A50]">
+                <span className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#E6ECE9] px-4 text-xs font-semibold text-[#55706A]">
                   Enter valid number
                 </span>
               )}

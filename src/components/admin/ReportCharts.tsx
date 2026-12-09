@@ -57,12 +57,12 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
   return (
     <div className="space-y-4">
       {/* Selected / Hovered period readout */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 py-3 text-sm">
         <div>
-          <span className="font-bold text-[#1F140E]">
+          <span className="font-bold text-[#0E2A26]">
             {activeBucket.fullLabel}
           </span>
-          <span className="ml-2 text-xs text-[#6B5A50]">
+          <span className="ml-2 text-xs text-[#55706A]">
             ({activeBucket.campaignsCount}{" "}
             {activeBucket.campaignsCount === 1 ? "campaign" : "campaigns"})
           </span>
@@ -70,22 +70,22 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
         <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
           <span>
             Sent:{" "}
-            <strong className="text-[#1F140E]">
+            <strong className="text-[#0E2A26]">
               {activeBucket.totalSent.toLocaleString("en-IN")}
             </strong>{" "}
-            <span className="text-[#6B5A50]">
+            <span className="text-[#55706A]">
               / {activeBucket.totalTarget.toLocaleString("en-IN")}
             </span>
           </span>
           <span>
             Completion:{" "}
-            <strong className="text-[#F47216]">
+            <strong className="text-[#138A4E]">
               {activeBucket.completionPercent}%
             </strong>
           </span>
           <span>
             Completed members:{" "}
-            <strong className="text-[#7C2D12]">
+            <strong className="text-[#0B3D36]">
               {activeBucket.totalMembersCompleted}
             </strong>
           </span>
@@ -94,23 +94,23 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Chart 1: Messages Sent vs Target */}
-        <section className="rounded-3xl border border-[#E8DDD6] bg-white p-5">
+        <section className="rounded-3xl border border-[#D3DED9] bg-white p-5">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-[#1F140E]">
+              <h3 className="text-base font-bold text-[#0E2A26]">
                 Messages Sent vs Target
               </h3>
-              <p className="text-xs text-[#6B5A50]">
+              <p className="text-xs text-[#55706A]">
                 Hover or tap a bar to inspect period totals
               </p>
             </div>
-            <div className="flex items-center gap-3 text-xs text-[#6B5A50]">
+            <div className="flex items-center gap-3 text-xs text-[#55706A]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-xs bg-[#F47216]" />
+                <span className="h-2.5 w-2.5 rounded-xs bg-[#138A4E]" />
                 Sent
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-xs bg-[#F3EAE4]" />
+                <span className="h-2.5 w-2.5 rounded-xs bg-[#E5ECE8]" />
                 Target
               </span>
             </div>
@@ -132,7 +132,7 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
                     y1={y}
                     x2={SVG_WIDTH - PAD_RIGHT}
                     y2={y}
-                    stroke="#F1EAE4"
+                    stroke="#E8EFEC"
                     strokeWidth={1}
                   />
                   <text
@@ -140,7 +140,7 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
                     y={y + 4}
                     textAnchor="end"
                     fontSize={10}
-                    fill="#6B5A50"
+                    fill="#55706A"
                   >
                     {val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
                   </text>
@@ -172,7 +172,7 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
                     width={barW}
                     height={Math.max(2, targetH)}
                     rx={6}
-                    fill="#F3EAE4"
+                    fill="#E5ECE8"
                   />
                   {/* Sent foreground bar */}
                   <rect
@@ -181,7 +181,7 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
                     width={barW}
                     height={Math.max(b.totalSent > 0 ? 4 : 0, sentH)}
                     rx={6}
-                    fill={isHighlighted ? "#7C2D12" : "#F47216"}
+                    fill={isHighlighted ? "#0B3D36" : "#138A4E"}
                   />
                   {i % labelStep === 0 && (
                     <text
@@ -189,7 +189,7 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
                       y={SVG_HEIGHT - 10}
                       textAnchor="middle"
                       fontSize={10}
-                      fill="#6B5A50"
+                      fill="#55706A"
                     >
                       {b.label}
                     </text>
@@ -201,17 +201,17 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
         </section>
 
         {/* Chart 2: Completion Rate (%) Trend */}
-        <section className="rounded-3xl border border-[#E8DDD6] bg-white p-5">
+        <section className="rounded-3xl border border-[#D3DED9] bg-white p-5">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-[#1F140E]">
+              <h3 className="text-base font-bold text-[#0E2A26]">
                 Completion Rate (%)
               </h3>
-              <p className="text-xs text-[#6B5A50]">
+              <p className="text-xs text-[#55706A]">
                 Percentage of active recipients reached
               </p>
             </div>
-            <span className="rounded-full bg-[#FFEDD5] px-2.5 py-0.5 text-xs font-bold text-[#9A3412]">
+            <span className="rounded-full bg-[#DDF2E6] px-2.5 py-0.5 text-xs font-bold text-[#0B5F36]">
               0% – 100%
             </span>
           </div>
@@ -224,8 +224,8 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
           >
             <defs>
               <linearGradient id="completionFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F47216" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#F47216" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#138A4E" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#138A4E" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -238,7 +238,7 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
                     y1={y}
                     x2={SVG_WIDTH - PAD_RIGHT}
                     y2={y}
-                    stroke={pct === 50 ? "#E8DDD6" : "#F1EAE4"}
+                    stroke={pct === 50 ? "#D3DED9" : "#E8EFEC"}
                     strokeDasharray={pct === 50 ? "4 4" : undefined}
                     strokeWidth={1}
                   />
@@ -247,7 +247,7 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
                     y={y + 4}
                     textAnchor="end"
                     fontSize={10}
-                    fill="#6B5A50"
+                    fill="#55706A"
                   >
                     {pct}%
                   </text>
@@ -262,7 +262,7 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
             {linePoints.length > 1 && (
               <polyline
                 fill="none"
-                stroke="#F47216"
+                stroke="#138A4E"
                 strokeWidth={2.5}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -286,7 +286,7 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
                     cx={pt.x}
                     cy={pt.y}
                     r={isHighlighted ? 6 : 4}
-                    fill={isHighlighted ? "#7C2D12" : "#F47216"}
+                    fill={isHighlighted ? "#0B3D36" : "#138A4E"}
                     stroke="#FFFFFF"
                     strokeWidth={2}
                   />
@@ -296,7 +296,7 @@ export function ReportCharts({ buckets }: { buckets: ReportBucket[] }) {
                       y={SVG_HEIGHT - 10}
                       textAnchor="middle"
                       fontSize={10}
-                      fill="#6B5A50"
+                      fill="#55706A"
                     >
                       {pt.bucket.label}
                     </text>

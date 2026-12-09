@@ -1,6 +1,6 @@
-# Send It — WhatsApp Daily Outreach Tracker
+# DR Connect — WhatsApp Daily Outreach Tracker
 
-**Send It** is a mobile-first WhatsApp outreach coordinator built with **Next.js (App Router, TypeScript)**, **Tailwind CSS**, and **Supabase (Postgres + Storage)**.
+**DR Connect** is a mobile-first WhatsApp outreach coordinator built with **Next.js (App Router, TypeScript)**, **Tailwind CSS**, and **Supabase (Postgres + Storage)**.
 
 The system **never sends WhatsApp messages automatically**. Instead, each member opens their private link (`/m/[token]`), taps **Send** next to a contact, and WhatsApp opens on their own phone with the recipient's chat and pre-filled message (including an `og:image` preview link `/i/[slug]`). The app records tap progress and undo events cleanly.
 

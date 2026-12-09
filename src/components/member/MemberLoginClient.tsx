@@ -38,17 +38,17 @@ export function MemberLoginClient({
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF7F5] flex items-center justify-center px-4 py-12">
+    <main className="min-h-screen bg-[#F1F5F3] flex items-center justify-center px-4 py-12">
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="w-full max-w-sm rounded-3xl border border-[#E8DDD6] bg-white p-8"
+        className="w-full max-w-sm rounded-3xl border border-[#D3DED9] bg-white p-8"
       >
         <div className="text-center">
-          <div className="inline-flex items-center justify-center rounded-full bg-[#FFEDD5] px-4 py-1.5 text-sm font-semibold text-[#9A3412] mb-4">
+          <div className="inline-flex items-center justify-center rounded-full bg-[#DDF2E6] px-4 py-1.5 text-sm font-semibold text-[#0B5F36] mb-4">
             {appName}
           </div>
-          <h1 className="text-2xl font-bold text-[#1F140E] mb-2">Member Sign In</h1>
-          <p className="text-sm text-[#6B5A50] mb-6">
+          <h1 className="text-2xl font-bold text-[#0E2A26] mb-2">Member Sign In</h1>
+          <p className="text-sm text-[#55706A] mb-6">
             Username is your first and last name together. Password is your
             contact number.
           </p>
@@ -60,7 +60,7 @@ export function MemberLoginClient({
           </div>
         )}
 
-        <label className="mb-1 block text-sm font-semibold text-[#1F140E]" htmlFor="username">
+        <label className="mb-1 block text-sm font-semibold text-[#0E2A26]" htmlFor="username">
           Username
         </label>
         <input
@@ -72,10 +72,10 @@ export function MemberLoginClient({
           required
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="mb-4 min-h-[48px] w-full rounded-2xl border border-[#E8DDD6] px-4 text-base outline-none focus:border-[#7C2D12]"
+          className="mb-4 min-h-[48px] w-full rounded-2xl border border-[#D3DED9] px-4 text-base outline-none focus:border-[#0B3D36]"
         />
 
-        <label className="mb-1 block text-sm font-semibold text-[#1F140E]" htmlFor="password">
+        <label className="mb-1 block text-sm font-semibold text-[#0E2A26]" htmlFor="password">
           Password (contact number)
         </label>
         <input
@@ -86,13 +86,13 @@ export function MemberLoginClient({
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mb-6 min-h-[48px] w-full rounded-2xl border border-[#E8DDD6] px-4 text-base outline-none focus:border-[#7C2D12]"
+          className="mb-6 min-h-[48px] w-full rounded-2xl border border-[#D3DED9] px-4 text-base outline-none focus:border-[#0B3D36]"
         />
 
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#7C2D12] px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#0B3D36] px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {loading ? "Signing in..." : "Sign in"}
         </button>

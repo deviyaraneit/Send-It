@@ -245,15 +245,15 @@ export function CampaignsClient({
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Create campaign */}
-        <section className="lg:col-span-7 rounded-3xl border border-[#E8DDD6] bg-white p-6">
-          <h2 className="text-lg font-bold text-[#1F140E] mb-4 flex items-center gap-2">
-            <Plus className="h-5 w-5 text-[#F47216]" />
+        <section className="lg:col-span-7 rounded-3xl border border-[#D3DED9] bg-white p-6">
+          <h2 className="text-lg font-bold text-[#0E2A26] mb-4 flex items-center gap-2">
+            <Plus className="h-5 w-5 text-[#138A4E]" />
             Create Campaign
           </h2>
 
           <form onSubmit={handleCreate} className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-[#1F140E] mb-1.5">
+              <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
                 Campaign Date (IST)
               </label>
               <input
@@ -261,12 +261,12 @@ export function CampaignsClient({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="min-h-[46px] w-full sm:w-64 rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] px-4 text-sm text-[#1F140E] focus:border-[#7C2D12] focus:outline-none"
+                className="min-h-[46px] w-full sm:w-64 rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-sm text-[#0E2A26] focus:border-[#0B3D36] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-[#1F140E] mb-1.5">
+              <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
                 Preview Title
               </label>
               <input
@@ -275,12 +275,12 @@ export function CampaignsClient({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Shown in bold on the link preview card"
-                className="min-h-[46px] w-full rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] px-4 text-base text-[#1F140E] focus:border-[#7C2D12] focus:outline-none"
+                className="min-h-[46px] w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-base text-[#0E2A26] focus:border-[#0B3D36] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-[#1F140E] mb-1.5">
+              <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
                 Preview Description
               </label>
               <textarea
@@ -289,12 +289,12 @@ export function CampaignsClient({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Shown under the title on the link preview card (leave blank to use the start of the caption)"
-                className="w-full rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] p-4 text-base text-[#1F140E] focus:border-[#7C2D12] focus:outline-none"
+                className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] p-4 text-base text-[#0E2A26] focus:border-[#0B3D36] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-[#1F140E] mb-1.5">
+              <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
                 Caption Text
               </label>
               <textarea
@@ -303,12 +303,12 @@ export function CampaignsClient({
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder="Write today's message caption..."
-                className="w-full rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] p-4 text-base text-[#1F140E] focus:border-[#7C2D12] focus:outline-none"
+                className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] p-4 text-base text-[#0E2A26] focus:border-[#0B3D36] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-[#1F140E] mb-1.5">
+              <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
                 Campaign Image
               </label>
               <input
@@ -316,7 +316,7 @@ export function CampaignsClient({
                 accept="image/*"
                 required
                 onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-                className="block w-full rounded-2xl border border-dashed border-[#E8DDD6] bg-[#FCF9F7] p-3 text-sm text-[#6B5A50] file:mr-4 file:rounded-full file:border-0 file:bg-[#7C2D12] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
+                className="block w-full rounded-2xl border border-dashed border-[#D3DED9] bg-[#F8FAF9] p-3 text-sm text-[#55706A] file:mr-4 file:rounded-full file:border-0 file:bg-[#0B3D36] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
               />
             </div>
 
@@ -327,7 +327,7 @@ export function CampaignsClient({
             )}
 
             {success && (
-              <div className="rounded-2xl bg-[#FFEDD5] px-4 py-3 text-sm font-medium text-[#9A3412]">
+              <div className="rounded-2xl bg-[#DDF2E6] px-4 py-3 text-sm font-medium text-[#0B5F36]">
                 {success}
               </div>
             )}
@@ -335,7 +335,7 @@ export function CampaignsClient({
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-[48px] rounded-full bg-[#F47216] px-7 py-3 text-base font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="min-h-[48px] rounded-full bg-[#138A4E] px-7 py-3 text-base font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {submitting ? "Processing & Publishing..." : "Publish Campaign"}
             </button>
@@ -343,45 +343,45 @@ export function CampaignsClient({
         </section>
 
         {/* Live preview & Send test to my number */}
-        <section className="lg:col-span-5 rounded-3xl border border-[#E8DDD6] bg-white p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[#1F140E]">
+        <section className="lg:col-span-5 rounded-3xl border border-[#D3DED9] bg-white p-6 space-y-4">
+          <h2 className="text-lg font-bold text-[#0E2A26]">
             Live Message Preview
           </h2>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-[#6B5A50] mb-1">
+              <label className="block text-xs font-semibold text-[#55706A] mb-1">
                 Sample {"{name}"}
               </label>
               <input
                 type="text"
                 value={testRecipientName}
                 onChange={(e) => setTestRecipientName(e.target.value)}
-                className="min-h-[40px] w-full rounded-xl border border-[#E8DDD6] bg-[#FCF9F7] px-3 text-sm"
+                className="min-h-[40px] w-full rounded-xl border border-[#D3DED9] bg-[#F8FAF9] px-3 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#6B5A50] mb-1">
+              <label className="block text-xs font-semibold text-[#55706A] mb-1">
                 Sample {"{member}"}
               </label>
               <input
                 type="text"
                 value={testMemberName}
                 onChange={(e) => setTestMemberName(e.target.value)}
-                className="min-h-[40px] w-full rounded-xl border border-[#E8DDD6] bg-[#FCF9F7] px-3 text-sm"
+                className="min-h-[40px] w-full rounded-xl border border-[#D3DED9] bg-[#F8FAF9] px-3 text-sm"
               />
             </div>
           </div>
 
           {campaigns.length > 0 && !caption.trim() && (
             <div>
-              <label className="block text-xs font-semibold text-[#6B5A50] mb-1">
+              <label className="block text-xs font-semibold text-[#55706A] mb-1">
                 Previewing saved campaign
               </label>
               <select
                 value={previewCampaignSlug}
                 onChange={(e) => setPreviewCampaignSlug(e.target.value)}
-                className="min-h-[40px] w-full rounded-xl border border-[#E8DDD6] bg-[#FCF9F7] px-3 text-sm"
+                className="min-h-[40px] w-full rounded-xl border border-[#D3DED9] bg-[#F8FAF9] px-3 text-sm"
               >
                 {campaigns.map((c) => (
                   <option key={c.id} value={c.image_slug}>
@@ -392,12 +392,12 @@ export function CampaignsClient({
             </div>
           )}
 
-          <div className="rounded-2xl border border-[#E8DDD6] bg-[#FFF7ED] p-4 whitespace-pre-wrap text-sm text-[#1F140E] leading-relaxed">
+          <div className="rounded-2xl border border-[#D3DED9] bg-[#EFFAF3] p-4 whitespace-pre-wrap text-sm text-[#0E2A26] leading-relaxed">
             {previewMessage}
           </div>
 
-          <div className="pt-2 border-t border-[#E8DDD6] space-y-2.5">
-            <label className="block text-sm font-semibold text-[#1F140E]">
+          <div className="pt-2 border-t border-[#D3DED9] space-y-2.5">
+            <label className="block text-sm font-semibold text-[#0E2A26]">
               Send test to my number
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -406,20 +406,20 @@ export function CampaignsClient({
                 value={testPhoneInput}
                 onChange={(e) => setTestPhoneInput(e.target.value)}
                 placeholder="10-digit or 91XXXXXXXXXX"
-                className="min-h-[46px] flex-1 rounded-full border border-[#E8DDD6] bg-[#FCF9F7] px-4 text-sm"
+                className="min-h-[46px] flex-1 rounded-full border border-[#D3DED9] bg-[#F8FAF9] px-4 text-sm"
               />
               {testWaLink ? (
                 <a
                   href={testWaLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#F47216] px-5 py-2.5 text-sm font-bold text-white"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#138A4E] px-5 py-2.5 text-sm font-bold text-white"
                 >
                   <Send className="h-4 w-4" />
                   Open WhatsApp Test
                 </a>
               ) : (
-                <span className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#EFE9E4] px-5 py-2.5 text-sm font-semibold text-[#6B5A50]">
+                <span className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#E6ECE9] px-5 py-2.5 text-sm font-semibold text-[#55706A]">
                   Enter valid number
                 </span>
               )}
@@ -429,23 +429,23 @@ export function CampaignsClient({
       </div>
 
       {/* Existing campaigns */}
-      <section className="mt-8 rounded-3xl border border-[#E8DDD6] bg-white overflow-hidden">
-        <div className="border-b border-[#E8DDD6] px-6 py-4">
-          <h2 className="text-lg font-bold text-[#1F140E]">
+      <section className="mt-8 rounded-3xl border border-[#D3DED9] bg-white overflow-hidden">
+        <div className="border-b border-[#D3DED9] px-6 py-4">
+          <h2 className="text-lg font-bold text-[#0E2A26]">
             Published Campaigns ({campaigns.length})
           </h2>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-[#6B5A50]">
+          <div className="p-8 text-center text-[#55706A]">
             Loading campaigns...
           </div>
         ) : campaigns.length === 0 ? (
-          <div className="p-8 text-center text-[#6B5A50]">
+          <div className="p-8 text-center text-[#55706A]">
             No campaigns created yet.
           </div>
         ) : (
-          <ul className="divide-y divide-[#E8DDD6]">
+          <ul className="divide-y divide-[#D3DED9]">
             {campaigns.map((c) => (
               <li
                 key={c.id}
@@ -458,18 +458,18 @@ export function CampaignsClient({
                     width={80}
                     height={80}
                     unoptimized
-                    className="h-20 w-20 shrink-0 rounded-2xl border border-[#E8DDD6] object-cover bg-[#FCF9F7]"
+                    className="h-20 w-20 shrink-0 rounded-2xl border border-[#D3DED9] object-cover bg-[#F8FAF9]"
                   />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="rounded-full bg-[#7C2D12] px-3 py-0.5 text-xs font-bold text-white">
+                      <span className="rounded-full bg-[#0B3D36] px-3 py-0.5 text-xs font-bold text-white">
                         {c.date}
                       </span>
-                      <span className="text-xs text-[#6B5A50]">
+                      <span className="text-xs text-[#55706A]">
                         {c.image_width}×{c.image_height}
                       </span>
                     </div>
-                    <p className="text-sm text-[#1F140E] line-clamp-2 mb-2">
+                    <p className="text-sm text-[#0E2A26] line-clamp-2 mb-2">
                       {c.caption}
                     </p>
                     <div className="flex flex-wrap items-center gap-3 text-xs">
@@ -477,7 +477,7 @@ export function CampaignsClient({
                         href={c.imagePageUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[#F47216] hover:underline"
+                        className="inline-flex items-center gap-1 font-semibold text-[#138A4E] hover:underline"
                       >
                         /i/{c.image_slug}
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -489,11 +489,11 @@ export function CampaignsClient({
                           setCopiedId(c.id);
                           setTimeout(() => setCopiedId(null), 1500);
                         }}
-                        className="inline-flex items-center gap-1 text-[#6B5A50] hover:text-[#1F140E]"
+                        className="inline-flex items-center gap-1 text-[#55706A] hover:text-[#0E2A26]"
                       >
                         {copiedId === c.id ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-[#F47216]" />
+                            <Check className="h-3.5 w-3.5 text-[#138A4E]" />
                             Copied
                           </>
                         ) : (
@@ -514,7 +514,7 @@ export function CampaignsClient({
                     setEditDescription(c.description ?? "");
                     setEditImageFile(null);
                   }}
-                  className="inline-flex min-h-[44px] w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#E8DDD6] px-4 py-2 text-sm font-semibold text-[#1F140E] hover:bg-[#FAF7F5]"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#D3DED9] px-4 py-2 text-sm font-semibold text-[#0E2A26] hover:bg-[#F1F5F3]"
                 >
                   <Pencil className="h-4 w-4" />
                   Edit
@@ -540,17 +540,17 @@ export function CampaignsClient({
           onClick={() => setEditing(null)}
         >
           <div
-            className="w-full max-w-lg rounded-3xl border border-[#E8DDD6] bg-white p-6"
+            className="w-full max-w-lg rounded-3xl border border-[#D3DED9] bg-white p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-[#1F140E]">
+              <h3 className="text-lg font-bold text-[#0E2A26]">
                 Edit Campaign ({editing.date})
               </h3>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FAF7F5]"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1F5F3]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -558,7 +558,7 @@ export function CampaignsClient({
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-[#1F140E] mb-1">
+                <label className="block text-sm font-semibold text-[#0E2A26] mb-1">
                   Preview Title
                 </label>
                 <input
@@ -567,12 +567,12 @@ export function CampaignsClient({
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   placeholder="Shown in bold on the link preview card"
-                  className="w-full rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] px-3.5 py-3 text-sm"
+                  className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-3.5 py-3 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-[#1F140E] mb-1">
+                <label className="block text-sm font-semibold text-[#0E2A26] mb-1">
                   Preview Description
                 </label>
                 <textarea
@@ -581,12 +581,12 @@ export function CampaignsClient({
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   placeholder="Shown under the title on the link preview card"
-                  className="w-full rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] p-3.5 text-sm"
+                  className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] p-3.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-[#1F140E] mb-1">
+                <label className="block text-sm font-semibold text-[#0E2A26] mb-1">
                   Caption
                 </label>
                 <textarea
@@ -594,12 +594,12 @@ export function CampaignsClient({
                   required
                   value={editCaption}
                   onChange={(e) => setEditCaption(e.target.value)}
-                  className="w-full rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] p-3.5 text-sm"
+                  className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] p-3.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-[#1F140E] mb-1">
+                <label className="block text-sm font-semibold text-[#0E2A26] mb-1">
                   Replace Image (optional — creates a fresh preview URL)
                 </label>
                 <input
@@ -608,7 +608,7 @@ export function CampaignsClient({
                   onChange={(e) =>
                     setEditImageFile(e.target.files?.[0] ?? null)
                   }
-                  className="block w-full rounded-2xl border border-dashed border-[#E8DDD6] bg-[#FCF9F7] p-3 text-sm"
+                  className="block w-full rounded-2xl border border-dashed border-[#D3DED9] bg-[#F8FAF9] p-3 text-sm"
                 />
               </div>
 
@@ -616,14 +616,14 @@ export function CampaignsClient({
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="min-h-[44px] rounded-full border border-[#E8DDD6] px-5 py-2 text-sm font-semibold"
+                  className="min-h-[44px] rounded-full border border-[#D3DED9] px-5 py-2 text-sm font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="min-h-[44px] rounded-full bg-[#7C2D12] px-6 py-2 text-sm font-semibold text-white"
+                  className="min-h-[44px] rounded-full bg-[#0B3D36] px-6 py-2 text-sm font-semibold text-white"
                 >
                   {savingEdit ? "Saving..." : "Save Changes"}
                 </button>

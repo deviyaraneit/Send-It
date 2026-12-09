@@ -35,15 +35,15 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF7F5] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm rounded-3xl border border-[#E8DDD6] bg-white p-8">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#7C2D12] text-[#FDBA74]">
+    <main className="min-h-screen bg-[#F1F5F3] flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-sm rounded-3xl border border-[#D3DED9] bg-white p-8">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#0B3D36] text-[#8FE3B5]">
           <Lock className="h-5 w-5" />
         </div>
-        <h1 className="text-center text-2xl font-bold text-[#1F140E] mb-1">
+        <h1 className="text-center text-2xl font-bold text-[#0E2A26] mb-1">
           Admin Login
         </h1>
-        <p className="text-center text-sm text-[#6B5A50] mb-6">
+        <p className="text-center text-sm text-[#55706A] mb-6">
           Enter the coordinator password to continue.
         </p>
 
@@ -51,7 +51,7 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="admin-password"
-              className="block text-sm font-semibold text-[#1F140E] mb-1.5"
+              className="block text-sm font-semibold text-[#0E2A26] mb-1.5"
             >
               Password
             </label>
@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter admin password"
-              className="w-full min-h-[48px] rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] px-4 text-base text-[#1F140E] focus:border-[#7C2D12] focus:outline-none"
+              className="w-full min-h-[48px] rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-base text-[#0E2A26] focus:border-[#0B3D36] focus:outline-none"
             />
           </div>
 
@@ -76,7 +76,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="min-h-[48px] w-full rounded-full bg-[#7C2D12] px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="min-h-[48px] w-full rounded-full bg-[#0B3D36] px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>

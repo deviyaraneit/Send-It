@@ -151,12 +151,12 @@ export function MemberDashboardClient({
 
   if (isCompleted && !reviewingList) {
     return (
-      <main className="min-h-screen bg-[#7C2D12] text-white flex flex-col items-center justify-center px-5 py-10">
+      <main className="min-h-screen bg-[#0B3D36] text-white flex flex-col items-center justify-center px-5 py-10">
         <div className="w-full max-w-md text-center">
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#F47216] text-white">
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#138A4E] text-white">
             <Check className="h-10 w-10 stroke-[2.5]" />
           </div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-[#FDBA74] mb-2">
+          <p className="text-sm font-semibold uppercase tracking-widest text-[#8FE3B5] mb-2">
             {appName} • {campaignDateLabel}
           </p>
           <h1 className="text-3xl font-bold mb-3">Completed</h1>
@@ -169,7 +169,7 @@ export function MemberDashboardClient({
 
           {Object.keys(failedMap).length > 0 && (
             <div className="mb-6 rounded-2xl bg-white/10 border border-white/20 p-4 text-left">
-              <p className="text-sm font-medium text-[#FDBA74] mb-2">
+              <p className="text-sm font-medium text-[#8FE3B5] mb-2">
                 Some updates didn&apos;t finish saving:
               </p>
               <button
@@ -179,7 +179,7 @@ export function MemberDashboardClient({
                     handleRetry(key);
                   }
                 }}
-                className="min-h-[48px] w-full rounded-full bg-[#F47216] px-5 py-3 text-base font-semibold text-white"
+                className="min-h-[48px] w-full rounded-full bg-[#138A4E] px-5 py-3 text-base font-semibold text-white"
               >
                 Tap to retry saving
               </button>
@@ -199,11 +199,11 @@ export function MemberDashboardClient({
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF7F5] pb-12">
+    <main className="min-h-screen bg-[#F1F5F3] pb-12">
       {/* Deep teal header */}
-      <header className="bg-[#7C2D12] text-white px-4 pt-6 pb-7">
+      <header className="bg-[#0B3D36] text-white px-4 pt-6 pb-7">
         <div className="mx-auto max-w-lg">
-          <div className="flex items-center justify-between text-sm text-[#FDBA74] font-semibold mb-2">
+          <div className="flex items-center justify-between text-sm text-[#8FE3B5] font-semibold mb-2">
             <span>
               {appName} • {campaignDateLabel}
             </span>
@@ -225,13 +225,13 @@ export function MemberDashboardClient({
               <p className="text-lg font-bold text-white">
                 Today: {sentCount} of {totalCount} done
               </p>
-              <span className="text-sm font-semibold text-[#FDBA74]">
+              <span className="text-sm font-semibold text-[#8FE3B5]">
                 {percent}%
               </span>
             </div>
             <div className="h-3 w-full overflow-hidden rounded-full bg-white/20">
               <div
-                className="h-full rounded-full bg-[#F47216] transition-all duration-300"
+                className="h-full rounded-full bg-[#138A4E] transition-all duration-300"
                 style={{ width: `${percent}%` }}
               />
             </div>
@@ -241,7 +241,7 @@ export function MemberDashboardClient({
             <button
               type="button"
               onClick={() => setReviewingList(false)}
-              className="mt-4 min-h-[48px] w-full rounded-full bg-[#FDBA74] px-5 py-2.5 text-base font-bold text-[#7C2D12]"
+              className="mt-4 min-h-[48px] w-full rounded-full bg-[#8FE3B5] px-5 py-2.5 text-base font-bold text-[#0B3D36]"
             >
               Back to Completed screen
             </button>
@@ -251,7 +251,7 @@ export function MemberDashboardClient({
 
       <div className="mx-auto max-w-lg px-4 pt-5 space-y-6">
         {totalCount === 0 && (
-          <div className="rounded-2xl border border-[#E8DDD6] bg-white p-6 text-center text-[#6B5A50]">
+          <div className="rounded-2xl border border-[#D3DED9] bg-white p-6 text-center text-[#55706A]">
             No active recipients assigned to your list yet.
           </div>
         )}
@@ -260,7 +260,7 @@ export function MemberDashboardClient({
         {pendingItems.length > 0 && (
           <section aria-label="Pending recipients">
             <div className="flex items-center justify-between mb-3 px-1">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-[#6B5A50]">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-[#55706A]">
                 To Send ({pendingItems.length})
               </h2>
             </div>
@@ -276,18 +276,18 @@ export function MemberDashboardClient({
                     key={item.id}
                     className={`rounded-2xl border bg-white p-4 transition-colors ${
                       isNext
-                        ? "border-[#F47216] ring-1 ring-[#F47216]/20"
-                        : "border-[#E8DDD6]"
+                        ? "border-[#138A4E] ring-1 ring-[#138A4E]/20"
+                        : "border-[#D3DED9]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         {isNext && (
-                          <span className="inline-block rounded-full bg-[#FFEDD5] px-2.5 py-0.5 text-xs font-bold text-[#9A3412] mb-1">
+                          <span className="inline-block rounded-full bg-[#DDF2E6] px-2.5 py-0.5 text-xs font-bold text-[#0B5F36] mb-1">
                             Next
                           </span>
                         )}
-                        <p className="truncate text-lg font-semibold text-[#1F140E]">
+                        <p className="truncate text-lg font-semibold text-[#0E2A26]">
                           {item.name}
                         </p>
                       </div>
@@ -297,7 +297,7 @@ export function MemberDashboardClient({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => handleSendClick(e, item)}
-                        className={`inline-flex min-h-[48px] min-w-[116px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#F47216] px-5 py-3 text-base font-bold text-white transition-opacity active:opacity-85 ${
+                        className={`inline-flex min-h-[48px] min-w-[116px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#138A4E] px-5 py-3 text-base font-bold text-white transition-opacity active:opacity-85 ${
                           isNext ? "next-send-pulse" : ""
                         }`}
                       >
@@ -333,7 +333,7 @@ export function MemberDashboardClient({
         {sentItems.length > 0 && (
           <section aria-label="Sent recipients">
             <div className="flex items-center justify-between mb-3 px-1">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-[#6B5A50]">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-[#55706A]">
                 Sent ({sentItems.length})
               </h2>
             </div>
@@ -346,14 +346,14 @@ export function MemberDashboardClient({
                 return (
                   <li
                     key={item.id}
-                    className="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-4 transition-colors"
+                    className="rounded-2xl border border-[#B9DFCA] bg-[#EFFAF3] p-4 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-base font-semibold text-[#1F140E]">
+                        <p className="truncate text-base font-semibold text-[#0E2A26]">
                           {item.name}
                         </p>
-                        <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#FFEDD5] px-3 py-0.5 text-sm font-bold text-[#9A3412]">
+                        <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#DDF2E6] px-3 py-0.5 text-sm font-bold text-[#0B5F36]">
                           <Check className="h-3.5 w-3.5 stroke-[2.5]" />
                           Sent
                         </span>
@@ -362,7 +362,7 @@ export function MemberDashboardClient({
                       <button
                         type="button"
                         onClick={() => handleUndoClick(item.id)}
-                        className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#FED7AA] bg-white px-4 py-2 text-sm font-semibold text-[#6B5A50] transition-colors hover:text-[#1F140E]"
+                        className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#B9DFCA] bg-white px-4 py-2 text-sm font-semibold text-[#55706A] transition-colors hover:text-[#0E2A26]"
                       >
                         <RotateCcw className="h-4 w-4" />
                         <span>Undo</span>
