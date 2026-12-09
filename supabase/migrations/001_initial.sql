@@ -1,4 +1,4 @@
--- Send It: Initial Database Schema, Indexes, Storage Bucket, and RPCs
+-- DR Connect: Initial Database Schema, Indexes, Storage Bucket, and RPCs
 -- Run this in Supabase SQL Editor or via `supabase db push`.
 
 create extension if not exists pgcrypto;
@@ -116,7 +116,7 @@ end $$;
 -- 5. Default settings (stop_line omitted by default)
 insert into public.settings (key, value)
 values
-  ('app_name', 'Send It'),
+  ('app_name', 'DR Connect'),
   ('behind_threshold', '50'),
   ('message_template', E'Hi {name}, {caption}\n\n{image_url}'),
   ('stop_line', '')

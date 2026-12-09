@@ -93,8 +93,8 @@ export default async function CampaignImagePage({ params }: PageProps) {
   const imageUrl = getCampaignImagePublicUrl(campaign.image_path);
 
   return (
-    <main className="min-h-screen bg-[#F1F5F3] px-4 py-6 sm:py-10">
-      <article className="mx-auto max-w-xl overflow-hidden rounded-3xl border border-[#D3DED9] bg-white">
+    <main className="min-h-screen bg-[#FAF7F5] px-4 py-6 sm:py-10">
+      <article className="mx-auto max-w-xl overflow-hidden rounded-3xl border border-[#E8DDD6] bg-white">
         <div className="bg-[#F47216] px-5 py-3.5 text-white flex items-center justify-between">
           <span className="text-sm font-bold tracking-wide text-white">
             {settings.public_name}
@@ -104,7 +104,7 @@ export default async function CampaignImagePage({ params }: PageProps) {
           </span>
         </div>
 
-        <div className="bg-[#F8FAF9]">
+        <div className="bg-[#FCF9F7]">
           <Image
             src={imageUrl}
             alt={campaign.caption}
@@ -116,7 +116,7 @@ export default async function CampaignImagePage({ params }: PageProps) {
         </div>
 
         <div className="p-5 sm:p-6">
-          <p className="whitespace-pre-line text-base sm:text-lg leading-relaxed text-[#0E2A26]">
+          <p className="whitespace-pre-line text-base sm:text-lg leading-relaxed text-[#1F140E]">
             {campaign.caption}
           </p>
         </div>

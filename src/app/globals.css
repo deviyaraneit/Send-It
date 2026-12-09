@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #F1F5F3;
+  --bg-page: #FAF7F5;
   --bg-surface: #FFFFFF;
-  --text-primary: #0E2A26;
-  --text-muted: #55706A;
-  --border-line: #D3DED9;
-  --teal-deep: #0B3D36;
-  --green-primary: #138A4E;
-  --green-soft: #DDF2E6;
-  --green-soft-text: #0B5F36;
-  --mint-accent: #8FE3B5;
+  --text-primary: #1F140E;
+  --text-muted: #6B5A50;
+  --border-line: #E8DDD6;
+  --teal-deep: #7C2D12;
+  --green-primary: #F47216;
+  --green-soft: #FFEDD5;
+  --green-soft-text: #9A3412;
+  --mint-accent: #FDBA74;
   --amber-accent: #E9A23B;
   --amber-soft: #FDF3E3;
   --amber-soft-text: #8A5200;
@@ -45,10 +45,10 @@ body {
 
 @keyframes subtlePulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(19, 138, 78, 0.35);
+    box-shadow: 0 0 0 0 rgba(244, 114, 22, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(19, 138, 78, 0);
+    box-shadow: 0 0 0 8px rgba(244, 114, 22, 0);
   }
 }
 

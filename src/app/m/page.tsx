@@ -56,10 +56,10 @@ export default async function MemberHomePage() {
   // Same person covering more than one booth: let them pick a list
   if (members.length > 1) {
     return (
-      <main className="min-h-screen bg-[#F1F5F3] px-4 py-10">
-        <div className="mx-auto max-w-md rounded-3xl border border-[#D3DED9] bg-white p-6">
-          <h1 className="mb-1 text-xl font-bold text-[#0E2A26]">Choose your list</h1>
-          <p className="mb-5 text-sm text-[#55706A]">
+      <main className="min-h-screen bg-[#FAF7F5] px-4 py-10">
+        <div className="mx-auto max-w-md rounded-3xl border border-[#E8DDD6] bg-white p-6">
+          <h1 className="mb-1 text-xl font-bold text-[#1F140E]">Choose your list</h1>
+          <p className="mb-5 text-sm text-[#6B5A50]">
             You are assigned to more than one booth.
           </p>
           <div className="space-y-3">
@@ -67,7 +67,7 @@ export default async function MemberHomePage() {
               <Link
                 key={m.id}
                 href={`/m/${m.token}`}
-                className="block rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 py-3 font-semibold text-[#0B3D36]"
+                className="block rounded-2xl border border-[#E8DDD6] bg-[#FCF9F7] px-4 py-3 font-semibold text-[#7C2D12]"
               >
                 {boothNameOf(m) || m.name}
               </Link>
@@ -92,10 +92,10 @@ export default async function MemberHomePage() {
 
   if (!payload.campaign) {
     return (
-      <main className="min-h-screen bg-[#F1F5F3]">
-        <header className="bg-[#0B3D36] text-white px-4 pt-6 pb-7">
+      <main className="min-h-screen bg-[#FAF7F5]">
+        <header className="bg-[#7C2D12] text-white px-4 pt-6 pb-7">
           <div className="mx-auto max-w-lg">
-            <div className="flex items-center justify-between text-sm text-[#8FE3B5] font-semibold mb-2">
+            <div className="flex items-center justify-between text-sm text-[#FDBA74] font-semibold mb-2">
               <span>{payload.appName}</span>
               <span>{payload.todayLabel}</span>
             </div>
@@ -105,11 +105,11 @@ export default async function MemberHomePage() {
         </header>
 
         <div className="mx-auto max-w-lg px-4 pt-8">
-          <div className="rounded-3xl border border-[#D3DED9] bg-white p-8 text-center">
-            <h2 className="text-xl font-bold text-[#0E2A26] mb-2">
+          <div className="rounded-3xl border border-[#E8DDD6] bg-white p-8 text-center">
+            <h2 className="text-xl font-bold text-[#1F140E] mb-2">
               No message today. Check back tomorrow.
             </h2>
-            <p className="text-[#55706A]">
+            <p className="text-[#6B5A50]">
               When today&apos;s message is published, your list will appear here automatically.
             </p>
           </div>

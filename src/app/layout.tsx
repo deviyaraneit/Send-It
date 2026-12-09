@@ -9,7 +9,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Send It",
+  title: "DR Connect",
   description: "Daily WhatsApp outreach coordination",
 };
 
@@ -20,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${manrope.variable} h-full`}>
-      <body className="min-h-full bg-[#F1F5F3] text-[#0E2A26] font-sans">
+      <body className="min-h-full bg-[#FAF7F5] text-[#1F140E] font-sans">
         {children}
       </body>
     </html>

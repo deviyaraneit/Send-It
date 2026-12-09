@@ -148,15 +148,15 @@ export function ImportClient({ appName }: { appName: string }) {
       subtitle="Required columns: voting_booth, member_name, member_phone, end_user_name, end_user_number (optional: member_email for Google login). Re-imports preserve existing tokens and progress."
     >
       <div className="space-y-6">
-        <section className="rounded-3xl border border-[#D3DED9] bg-white p-6">
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D3DED9] bg-[#F8FAF9] px-6 py-10 text-center transition-colors hover:border-[#0B3D36]">
-            <Upload className="h-8 w-8 text-[#0B3D36] mb-3" />
-            <span className="text-base font-bold text-[#0E2A26]">
+        <section className="rounded-3xl border border-[#E8DDD6] bg-white p-6">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#E8DDD6] bg-[#FCF9F7] px-6 py-10 text-center transition-colors hover:border-[#7C2D12]">
+            <Upload className="h-8 w-8 text-[#7C2D12] mb-3" />
+            <span className="text-base font-bold text-[#1F140E]">
               {file
                 ? file.name
                 : "Choose an Excel (.xlsx / .xls), Apple Numbers (.numbers), or CSV file"}
             </span>
-            <span className="mt-1 text-sm text-[#55706A]">
+            <span className="mt-1 text-sm text-[#6B5A50]">
               Preview runs in your browser before anything is written to the database
             </span>
             <input
@@ -172,7 +172,7 @@ export function ImportClient({ appName }: { appName: string }) {
         </section>
 
         {loadingPreview && (
-          <div className="rounded-2xl border border-[#D3DED9] bg-white p-6 text-center text-[#55706A]">
+          <div className="rounded-2xl border border-[#E8DDD6] bg-white p-6 text-center text-[#6B5A50]">
             Parsing and validating spreadsheet...
           </div>
         )}
@@ -184,7 +184,7 @@ export function ImportClient({ appName }: { appName: string }) {
         )}
 
         {commitSuccess && (
-          <div className="flex items-start gap-3 rounded-2xl border border-[#B9DFCA] bg-[#DDF2E6] p-4 text-sm font-semibold text-[#0B5F36]">
+          <div className="flex items-start gap-3 rounded-2xl border border-[#FED7AA] bg-[#FFEDD5] p-4 text-sm font-semibold text-[#9A3412]">
             <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
             <span>{commitSuccess}</span>
           </div>
@@ -201,44 +201,44 @@ export function ImportClient({ appName }: { appName: string }) {
           <>
             {/* Summary cards */}
             <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <div className="rounded-2xl border border-[#D3DED9] bg-white p-4">
-                <p className="text-xs font-semibold text-[#55706A]">Booths</p>
-                <p className="mt-1 text-2xl font-bold text-[#0E2A26]">
+              <div className="rounded-2xl border border-[#E8DDD6] bg-white p-4">
+                <p className="text-xs font-semibold text-[#6B5A50]">Booths</p>
+                <p className="mt-1 text-2xl font-bold text-[#1F140E]">
                   {preview.summary.boothsCount}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#D3DED9] bg-white p-4">
-                <p className="text-xs font-semibold text-[#55706A]">Members</p>
-                <p className="mt-1 text-2xl font-bold text-[#0E2A26]">
+              <div className="rounded-2xl border border-[#E8DDD6] bg-white p-4">
+                <p className="text-xs font-semibold text-[#6B5A50]">Members</p>
+                <p className="mt-1 text-2xl font-bold text-[#1F140E]">
                   {preview.summary.membersCount}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#D3DED9] bg-white p-4">
-                <p className="text-xs font-semibold text-[#55706A]">
+              <div className="rounded-2xl border border-[#E8DDD6] bg-white p-4">
+                <p className="text-xs font-semibold text-[#6B5A50]">
                   Valid Recipients
                 </p>
-                <p className="mt-1 text-2xl font-bold text-[#138A4E]">
+                <p className="mt-1 text-2xl font-bold text-[#F47216]">
                   {preview.summary.recipientsCount}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#D3DED9] bg-white p-4">
-                <p className="text-xs font-semibold text-[#55706A]">
+              <div className="rounded-2xl border border-[#E8DDD6] bg-white p-4">
+                <p className="text-xs font-semibold text-[#6B5A50]">
                   Invalid Rows
                 </p>
                 <p className="mt-1 text-2xl font-bold text-[#8A5200]">
                   {preview.summary.invalidRowsCount}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#D3DED9] bg-white p-4">
-                <p className="text-xs font-semibold text-[#55706A]">
+              <div className="rounded-2xl border border-[#E8DDD6] bg-white p-4">
+                <p className="text-xs font-semibold text-[#6B5A50]">
                   Duplicate Rows
                 </p>
                 <p className="mt-1 text-2xl font-bold text-[#8A5200]">
                   {preview.summary.duplicateRowsCount}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#D3DED9] bg-white p-4">
-                <p className="text-xs font-semibold text-[#55706A]">
+              <div className="rounded-2xl border border-[#E8DDD6] bg-white p-4">
+                <p className="text-xs font-semibold text-[#6B5A50]">
                   Members ≠ 50
                 </p>
                 <p className="mt-1 text-2xl font-bold text-[#8A5200]">
@@ -248,14 +248,14 @@ export function ImportClient({ appName }: { appName: string }) {
             </section>
 
             {/* Action bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D3DED9] bg-white p-4">
-              <div className="text-sm text-[#55706A]">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E8DDD6] bg-white p-4">
+              <div className="text-sm text-[#6B5A50]">
                 Ready to upsert{" "}
-                <strong className="text-[#0E2A26]">
+                <strong className="text-[#1F140E]">
                   {preview.summary.validRows}
                 </strong>{" "}
                 valid rows across{" "}
-                <strong className="text-[#0E2A26]">
+                <strong className="text-[#1F140E]">
                   {preview.summary.membersCount}
                 </strong>{" "}
                 members.
@@ -273,7 +273,7 @@ export function ImportClient({ appName }: { appName: string }) {
                   <button
                     type="button"
                     onClick={downloadProblemRows}
-                    className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#D3DED9] bg-white px-5 py-2 text-sm font-semibold text-[#0E2A26] hover:bg-[#F1F5F3]"
+                    className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#E8DDD6] bg-white px-5 py-2 text-sm font-semibold text-[#1F140E] hover:bg-[#FAF7F5]"
                   >
                     <Download className="h-4 w-4" />
                     Download problem rows ({preview.problemRowsForDownload.length})
@@ -284,7 +284,7 @@ export function ImportClient({ appName }: { appName: string }) {
                   type="button"
                   disabled={committing || preview.summary.validRows === 0}
                   onClick={() => void handleCommit()}
-                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#138A4E] px-6 py-2 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#F47216] px-6 py-2 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   {committing
                     ? commitProgress || "Importing..."
@@ -295,15 +295,15 @@ export function ImportClient({ appName }: { appName: string }) {
 
             {/* Problem rows viewer */}
             {preview.problemRowsForDownload.length > 0 && (
-              <section className="rounded-3xl border border-[#D3DED9] bg-white overflow-hidden">
-                <div className="flex flex-wrap gap-2 border-b border-[#D3DED9] px-5 py-3 bg-[#F8FAF9]">
+              <section className="rounded-3xl border border-[#E8DDD6] bg-white overflow-hidden">
+                <div className="flex flex-wrap gap-2 border-b border-[#E8DDD6] px-5 py-3 bg-[#FCF9F7]">
                   <button
                     type="button"
                     onClick={() => setActiveTab("invalid")}
                     className={`rounded-full px-4 py-1.5 text-xs font-bold ${
                       activeTab === "invalid"
-                        ? "bg-[#0B3D36] text-white"
-                        : "text-[#55706A]"
+                        ? "bg-[#7C2D12] text-white"
+                        : "text-[#6B5A50]"
                     }`}
                   >
                     Invalid ({preview.invalidRows.length})
@@ -313,8 +313,8 @@ export function ImportClient({ appName }: { appName: string }) {
                     onClick={() => setActiveTab("duplicates")}
                     className={`rounded-full px-4 py-1.5 text-xs font-bold ${
                       activeTab === "duplicates"
-                        ? "bg-[#0B3D36] text-white"
-                        : "text-[#55706A]"
+                        ? "bg-[#7C2D12] text-white"
+                        : "text-[#6B5A50]"
                     }`}
                   >
                     Duplicates ({preview.duplicateRows.length})
@@ -324,8 +324,8 @@ export function ImportClient({ appName }: { appName: string }) {
                     onClick={() => setActiveTab("shared")}
                     className={`rounded-full px-4 py-1.5 text-xs font-bold ${
                       activeTab === "shared"
-                        ? "bg-[#0B3D36] text-white"
-                        : "text-[#55706A]"
+                        ? "bg-[#7C2D12] text-white"
+                        : "text-[#6B5A50]"
                     }`}
                   >
                     Shared Numbers ({preview.sharedNumberWarnings.length})
@@ -335,8 +335,8 @@ export function ImportClient({ appName }: { appName: string }) {
                     onClick={() => setActiveTab("counts")}
                     className={`rounded-full px-4 py-1.5 text-xs font-bold ${
                       activeTab === "counts"
-                        ? "bg-[#0B3D36] text-white"
-                        : "text-[#55706A]"
+                        ? "bg-[#7C2D12] text-white"
+                        : "text-[#6B5A50]"
                     }`}
                   >
                     Members ≠ 50 ({preview.memberCountWarnings.length})
@@ -346,7 +346,7 @@ export function ImportClient({ appName }: { appName: string }) {
                 <div className="overflow-x-auto max-h-[420px]">
                   {activeTab === "counts" ? (
                     <table className="w-full text-left text-sm">
-                      <thead className="bg-[#F8FAF9] text-xs font-bold uppercase text-[#55706A]">
+                      <thead className="bg-[#FCF9F7] text-xs font-bold uppercase text-[#6B5A50]">
                         <tr>
                           <th className="px-4 py-2.5">Booth</th>
                           <th className="px-4 py-2.5">Member</th>
@@ -354,7 +354,7 @@ export function ImportClient({ appName }: { appName: string }) {
                           <th className="px-4 py-2.5">Recipients in Sheet</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#D3DED9]">
+                      <tbody className="divide-y divide-[#E8DDD6]">
                         {preview.memberCountWarnings.slice(0, 200).map((w, i) => (
                           <tr key={i}>
                             <td className="px-4 py-2.5">{w.votingBooth}</td>
@@ -373,7 +373,7 @@ export function ImportClient({ appName }: { appName: string }) {
                     </table>
                   ) : (
                     <table className="w-full text-left text-sm">
-                      <thead className="bg-[#F8FAF9] text-xs font-bold uppercase text-[#55706A]">
+                      <thead className="bg-[#FCF9F7] text-xs font-bold uppercase text-[#6B5A50]">
                         <tr>
                           <th className="px-4 py-2.5">Row</th>
                           <th className="px-4 py-2.5">Booth</th>
@@ -383,7 +383,7 @@ export function ImportClient({ appName }: { appName: string }) {
                           <th className="px-4 py-2.5">Issue</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#D3DED9]">
+                      <tbody className="divide-y divide-[#E8DDD6]">
                         {(activeTab === "invalid"
                           ? preview.invalidRows
                           : activeTab === "duplicates"
@@ -399,7 +399,7 @@ export function ImportClient({ appName }: { appName: string }) {
                               <td className="px-4 py-2.5">{r.votingBooth}</td>
                               <td className="px-4 py-2.5">
                                 {r.memberName}{" "}
-                                <span className="font-mono text-xs text-[#55706A]">
+                                <span className="font-mono text-xs text-[#6B5A50]">
                                   ({r.memberPhone})
                                 </span>
                               </td>
