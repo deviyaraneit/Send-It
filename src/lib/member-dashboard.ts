@@ -2,11 +2,11 @@ import { headers } from "next/headers";
 import type { MemberRecipientItem } from "@/components/member/MemberDashboardClient";
 import { getPublicBaseUrl } from "./env";
 import {
-  buildImagePageUrl,
   buildMessage,
   buildWhatsAppLink,
 } from "./message";
 import { getAppSettings } from "./settings";
+import { buildVoterLinkUrl } from "./voter-link";
 import { fetchAllPaged, getSupabaseAdmin } from "./supabase";
 import { formatDateIST, getTodayIST } from "./time";
 import type { Campaign } from "./types";
@@ -48,10 +48,11 @@ export async function loadMemberDashboardPayload(member: MemberRecord) {
     id: string;
     name: string;
     phone: string;
+    link_code: string;
   }>((from, to) =>
     supabase
       .from("recipients")
-      .select("id, name, phone")
+      .select("id, name, phone, link_code")
       .eq("member_id", member.id)
       .eq("opted_out", false)
       .order("created_at", { ascending: true })
@@ -82,14 +83,13 @@ export async function loadMemberDashboardPayload(member: MemberRecord) {
   const proto = hdrs.get("x-forwarded-proto") || "https";
   const fallbackOrigin = host ? `${proto}://${host}` : undefined;
   const baseUrl = getPublicBaseUrl(fallbackOrigin);
-  const imageUrl = buildImagePageUrl(baseUrl, campaign.image_slug);
 
   const items: MemberRecipientItem[] = recipients.map((r) => {
     const message = buildMessage(settings.message_template, {
       name: r.name,
       member: member.name,
       caption: campaign.caption,
-      image_url: imageUrl,
+      image_url: buildVoterLinkUrl(baseUrl, campaign.image_slug, r.name, r.link_code),
       stop_line: settings.stop_line,
     });
 

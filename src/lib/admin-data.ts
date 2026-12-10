@@ -36,12 +36,20 @@ export async function loadOverviewData(requestedDate?: string | null) {
     ),
   ]);
 
+  const openCountRes = await supabase.rpc("get_campaign_open_counts", { p_date: date });
+  const openedByMember = new Map<string, number>(
+    ((openCountRes.data ?? []) as Array<{ member_id: string; opened_count: number }>).map(
+      (row) => [row.member_id, Number(row.opened_count)]
+    )
+  );
+
   const threshold = settings.behind_threshold;
   const activeMembers = memberStats.filter((m) => m.member_active);
 
   let membersSentToday = 0;
   let messagesSentToday = 0;
   let totalRecipients = 0;
+  let votersOpened = 0;
 
   for (const m of activeMembers) {
     const sent = Number(m.sent_count || 0);
@@ -49,6 +57,7 @@ export async function loadOverviewData(requestedDate?: string | null) {
     if (sent > 0) membersSentToday++;
     messagesSentToday += sent;
     totalRecipients += total;
+    votersOpened += openedByMember.get(m.member_id) ?? 0;
   }
 
   const percentComplete =
@@ -124,6 +133,7 @@ export async function loadOverviewData(requestedDate?: string | null) {
         percent,
         status,
         lastSentAt: m.last_sent_at,
+        openedCount: openedByMember.get(m.member_id) ?? 0,
       };
     })
     .sort((a, b) => {
@@ -146,6 +156,7 @@ export async function loadOverviewData(requestedDate?: string | null) {
         messagesSentToday,
         totalRecipients,
         percentComplete,
+        votersOpened,
       },
       booths,
       members,

@@ -66,6 +66,25 @@ export async function GET(
     }
   }
 
+  const openMap = new Map<string, { count: number; first: string }>();
+  if (campaign && recipients.length > 0) {
+    const ids = recipients.map((r) => r.id);
+    for (let i = 0; i < ids.length; i += 500) {
+      const chunk = ids.slice(i, i + 500);
+      const { data: opens } = await supabase
+        .from("link_opens")
+        .select("recipient_id, opened_at")
+        .eq("campaign_id", campaign.id)
+        .in("recipient_id", chunk)
+        .order("opened_at", { ascending: true });
+      for (const o of opens ?? []) {
+        const existing = openMap.get(o.recipient_id);
+        if (existing) existing.count += 1;
+        else openMap.set(o.recipient_id, { count: 1, first: o.opened_at });
+      }
+    }
+  }
+
   const boothObj = Array.isArray(member.booths)
     ? member.booths[0]
     : (member.booths as { name: string } | null);
@@ -86,6 +105,8 @@ export async function GET(
       phone: r.phone,
       optedOut: r.opted_out,
       sentAt: sentAtMap.get(r.id) ?? null,
+      openedAt: openMap.get(r.id)?.first ?? null,
+      openCount: openMap.get(r.id)?.count ?? 0,
     })),
   });
 }

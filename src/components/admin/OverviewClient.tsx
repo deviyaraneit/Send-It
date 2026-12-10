@@ -26,6 +26,7 @@ interface MemberStat {
   percent: number;
   status: "done" | "on_track" | "behind" | "inactive";
   lastSentAt: string | null;
+  openedCount: number;
 }
 
 interface OverviewPayload {
@@ -45,6 +46,7 @@ interface OverviewPayload {
     messagesSentToday: number;
     totalRecipients: number;
     percentComplete: number;
+    votersOpened: number;
   };
   booths: BoothStat[];
   members: MemberStat[];
@@ -56,6 +58,8 @@ interface DrilldownRecipient {
   phone: string;
   optedOut: boolean;
   sentAt: string | null;
+  openedAt: string | null;
+  openCount: number;
 }
 
 interface DrilldownPayload {
@@ -269,7 +273,7 @@ export function OverviewClient({
           )}
 
           {/* Overview tiles */}
-          <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
             <div className="rounded-2xl border border-[#D3DED9] bg-white p-4 sm:p-5">
               <p className="text-xs sm:text-sm font-medium text-[#55706A]">
                 Members who sent
@@ -300,6 +304,15 @@ export function OverviewClient({
                 <span className="ml-1 text-sm sm:text-base font-medium text-[#55706A]">
                   / {data.tiles.totalRecipients.toLocaleString("en-IN")}
                 </span>
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#D3DED9] bg-white p-4 sm:p-5">
+              <p className="text-xs sm:text-sm font-medium text-[#55706A]">
+                Voters who opened the link
+              </p>
+              <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold text-[#0E2A26]">
+                {data.tiles.votersOpened.toLocaleString("en-IN")}
               </p>
             </div>
 
@@ -511,7 +524,9 @@ export function OverviewClient({
                       <span className="font-semibold text-[#0E2A26]">
                         {m.sentCount} / {m.totalRecipients} ({m.percent}%)
                       </span>
-                      <span>Last tap: {formatISTTime(m.lastSentAt)}</span>
+                      <span>
+                        Opened: {m.openedCount} • Last tap: {formatISTTime(m.lastSentAt)}
+                      </span>
                     </div>
                   </button>
                 ))
@@ -528,6 +543,7 @@ export function OverviewClient({
                     <th className="px-5 py-3">Phone</th>
                     <th className="px-5 py-3">Progress</th>
                     <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3">Link opened</th>
                     <th className="px-5 py-3">Last Tap (IST)</th>
                   </tr>
                 </thead>
@@ -535,7 +551,7 @@ export function OverviewClient({
                   {filteredMembers.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={6}
+                        colSpan={7}
                         className="px-5 py-8 text-center text-[#55706A]"
                       >
                         No matching members.
@@ -562,6 +578,9 @@ export function OverviewClient({
                         </td>
                         <td className="px-5 py-3.5">
                           <StatusPill status={m.status} />
+                        </td>
+                        <td className="px-5 py-3.5 font-medium text-[#0E2A26]">
+                          {m.openedCount}
                         </td>
                         <td className="px-5 py-3.5 text-[#55706A]">
                           {formatISTTime(m.lastSentAt)}
@@ -647,6 +666,13 @@ export function OverviewClient({
                             <Clock className="h-3.5 w-3.5" />
                             Pending
                           </span>
+                        )}
+                        {!r.optedOut && (
+                          <p className="mt-1.5 text-xs text-[#55706A]">
+                            {r.openedAt
+                              ? `Opened link${r.openCount > 1 ? ` ×${r.openCount}` : ""} • ${formatISTTime(r.openedAt)}`
+                              : "Link not opened"}
+                          </p>
                         )}
                       </div>
                     </li>

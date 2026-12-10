@@ -260,3 +260,26 @@ test("campaign slugs are readable and safe", async () => {
   assert.equal(buildCampaignSlugBase(null, "2026-11-30"), "update-30-nov-2026");
   assert.equal(slugify("Café & Co. — Day 1"), "cafe-and-co-day-1");
 });
+
+test("voter links are readable and codes/bots are parsed safely", async () => {
+  const { buildVoterLinkUrl, codeFromVoterSegment, isBotUserAgent } = await import("../src/lib/voter-link");
+  assert.equal(
+    buildVoterLinkUrl("https://www.example.in/", "community-update-6-dec-2026", "Kumar Naik", "ekab8m"),
+    "https://www.example.in/i/community-update-6-dec-2026/kumar-ekab8m"
+  );
+  assert.equal(
+    buildVoterLinkUrl("https://x.in", "update-6-dec-2026", "नमस्कार", "ekab8m"),
+    "https://x.in/i/update-6-dec-2026/ekab8m"
+  );
+  assert.equal(codeFromVoterSegment("kumar-ekab8m"), "ekab8m");
+  assert.equal(codeFromVoterSegment("ekab8m"), "ekab8m");
+  assert.equal(codeFromVoterSegment("kumar-short"), null);
+  assert.equal(codeFromVoterSegment("kumar-EKAB1M"), null);
+  assert.equal(isBotUserAgent("WhatsApp/2.24.1 A"), true);
+  assert.equal(isBotUserAgent("facebookexternalhit/1.1"), true);
+  assert.equal(isBotUserAgent(null), true);
+  assert.equal(
+    isBotUserAgent("Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"),
+    false
+  );
+});
