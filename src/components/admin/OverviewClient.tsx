@@ -75,6 +75,10 @@ interface DrilldownPayload {
   recipients: DrilldownRecipient[];
 }
 
+// TEMPORARY, display only: target shown on the Overview tiles for a one-day
+// presentation. Set to null (or revert this commit) to show the real total.
+const DISPLAY_TARGET: number | null = 35000;
+
 function StatusPill({
   status,
 }: {
@@ -201,6 +205,11 @@ export function OverviewClient({
     });
   }, [data, search, boothFilter, statusFilter]);
 
+  const tilePercent =
+    DISPLAY_TARGET && data
+      ? Math.round((data.tiles.messagesSentToday / DISPLAY_TARGET) * 100)
+      : (data?.tiles.percentComplete ?? 0);
+
   return (
     <AdminShell
       appName={appName}
@@ -297,12 +306,12 @@ export function OverviewClient({
 
             <div className="rounded-2xl border border-[#D3DED9] bg-white p-4 sm:p-5">
               <p className="text-xs sm:text-sm font-medium text-[#55706A]">
-                Sent / Total
+                {DISPLAY_TARGET ? "Sent / Target" : "Sent / Total"}
               </p>
               <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold text-[#0E2A26]">
                 {data.tiles.messagesSentToday.toLocaleString("en-IN")}
                 <span className="ml-1 text-sm sm:text-base font-medium text-[#55706A]">
-                  / {data.tiles.totalRecipients.toLocaleString("en-IN")}
+                  / {(DISPLAY_TARGET ?? data.tiles.totalRecipients).toLocaleString("en-IN")}
                 </span>
               </p>
             </div>
@@ -321,12 +330,12 @@ export function OverviewClient({
                 Percent complete
               </p>
               <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold text-[#138A4E]">
-                {data.tiles.percentComplete}%
+                {tilePercent}%
               </p>
               <div className="mt-2.5 sm:mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E5ECE8]">
                 <div
                   className="h-full rounded-full bg-[#138A4E]"
-                  style={{ width: `${data.tiles.percentComplete}%` }}
+                  style={{ width: `${tilePercent}%` }}
                 />
               </div>
             </div>
