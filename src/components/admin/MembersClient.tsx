@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Copy, Download, RefreshCw, Search } from "lucide-react";
+import { Check, Copy, Download, Pencil, RefreshCw, Search } from "lucide-react";
 import { AdminShell } from "./AdminShell";
 
 interface MemberDirectoryItem {
@@ -31,6 +31,54 @@ export function MembersClient({
   const [boothFilter, setBoothFilter] = useState("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  const [editing, setEditing] = useState<{ id: string; name: string; phone: string } | null>(null);
+  const [editError, setEditError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  function openEdit(member: MemberDirectoryItem) {
+    setEditError("");
+    setEditing({
+      id: member.member_id,
+      name: member.member_name,
+      phone: member.member_phone.replace(/\D/g, "").slice(-10),
+    });
+  }
+
+  async function saveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    setSaving(true);
+    setEditError("");
+    try {
+      const res = await fetch(`/api/admin/members/${editing.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: editing.name, phone: editing.phone }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        member?: { name: string; phone: string };
+      };
+      if (!res.ok || !json.member) {
+        setEditError(json.error ?? "Could not save. Please try again.");
+        return;
+      }
+      const saved = json.member;
+      setMembers((prev) =>
+        prev.map((m) =>
+          m.member_id === editing.id
+            ? { ...m, member_name: saved.name, member_phone: saved.phone }
+            : m
+        )
+      );
+      setEditing(null);
+    } catch {
+      setEditError("Network error. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   const booths = useMemo(() => {
     const map = new Map<string, string>();
@@ -191,7 +239,15 @@ export function MembersClient({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(m)}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#D3DED9] bg-white px-3 py-2 text-xs font-semibold text-[#0E2A26]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    Edit
+                  </button>
 
                   <button
                     type="button"
@@ -298,6 +354,14 @@ export function MembersClient({
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(m)}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#D3DED9] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0E2A26] hover:bg-[#F1F5F3]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
+                        </button>
 
                         <button
                           type="button"
@@ -340,6 +404,66 @@ export function MembersClient({
         </div>
       </section>
 
+      {editing && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit member"
+          onKeyDown={(e) => e.key === "Escape" && setEditing(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+        >
+          <form
+            onSubmit={(e) => void saveEdit(e)}
+            className="w-full max-w-sm rounded-3xl bg-white p-6"
+          >
+            <h2 className="mb-4 text-lg font-bold text-[#0E2A26]">Edit member</h2>
+            {editError && (
+              <div role="alert" className="mb-4 rounded-2xl bg-[#FDF3E3] px-4 py-3 text-sm font-medium text-[#8A5200]">
+                {editError}
+              </div>
+            )}
+            <label className="mb-1 block text-sm font-semibold" htmlFor="edit-name">Name</label>
+            <input
+              id="edit-name"
+              autoFocus
+              required
+              maxLength={80}
+              value={editing.name}
+              onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+              className="mb-4 min-h-[44px] w-full rounded-2xl border border-[#D3DED9] px-4 text-sm"
+            />
+            <label className="mb-1 block text-sm font-semibold" htmlFor="edit-phone">Phone number</label>
+            <input
+              id="edit-phone"
+              type="tel"
+              inputMode="numeric"
+              required
+              value={editing.phone}
+              onChange={(e) => setEditing({ ...editing, phone: e.target.value })}
+              className="mb-3 min-h-[44px] w-full rounded-2xl border border-[#D3DED9] px-4 text-sm"
+            />
+            <p className="mb-5 text-xs text-[#55706A]">
+              The member signs in with this name and number, so tell them if you change either one.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="min-h-[44px] rounded-full border border-[#D3DED9] px-5 text-sm font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="min-h-[44px] rounded-full bg-[#0B3D36] px-6 text-sm font-semibold text-white disabled:opacity-60"
+              >
+                {saving ? "Saving..." : "Save"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </AdminShell>
   );
 }

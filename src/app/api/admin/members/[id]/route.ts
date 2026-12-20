@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { normalizePhone } from "@/lib/phone";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
 export async function PATCH(
@@ -14,9 +15,39 @@ export async function PATCH(
   const body = (await request.json().catch(() => ({}))) as {
     active?: boolean;
     email?: string | null;
+    name?: unknown;
+    phone?: unknown;
   };
 
-  const updates: { active?: boolean; email?: string | null } = {};
+  const updates: {
+    active?: boolean;
+    email?: string | null;
+    name?: string;
+    phone?: string;
+  } = {};
+
+  if (body.name !== undefined) {
+    const name = typeof body.name === "string" ? body.name.replace(/\s+/g, " ").trim() : "";
+    // Sign-in username is built from the letters of the name, so it must have some.
+    if (name.length > 80 || name.replace(/[^a-z]/gi, "").length < 2) {
+      return NextResponse.json(
+        { error: "Please enter the member's name in English letters." },
+        { status: 400 }
+      );
+    }
+    updates.name = name;
+  }
+
+  if (body.phone !== undefined) {
+    const phone = normalizePhone(body.phone);
+    if (!phone.valid || !/^91[6-9]\d{9}$/.test(phone.phone)) {
+      return NextResponse.json(
+        { error: "Please enter a valid 10-digit mobile number." },
+        { status: 400 }
+      );
+    }
+    updates.phone = phone.phone;
+  }
 
   if (typeof body.active === "boolean") {
     updates.active = body.active;
@@ -45,13 +76,17 @@ export async function PATCH(
     .from("members")
     .update(updates)
     .eq("id", id)
-    .select("id, active, email")
+    .select("id, active, email, name, phone")
     .maybeSingle();
 
   if (error) {
     if (error.code === "23505") {
       return NextResponse.json(
-        { error: "That Google email is already assigned to another member." },
+        {
+          error: updates.phone
+            ? "Another member in this booth already has that phone number."
+            : "That Google email is already assigned to another member.",
+        },
         { status: 409 }
       );
     }
