@@ -4,6 +4,7 @@ import sharp from "sharp";
 import * as XLSX from "xlsx";
 import { processJoinPhoto, validateJoinInput } from "../src/lib/join";
 import { buildZip, photoFileName, uniqueFileName } from "../src/lib/zip";
+import { validateVoterInput } from "../src/lib/voter-input";
 
 const good = {
   name: "  Ganu   Vaigankar ",
@@ -61,4 +62,10 @@ test("photo file names use name and booth, and the ZIP is readable", () => {
   const entry = XLSX.CFB.find(cfb, second);
   assert.ok(entry);
   assert.deepEqual(Array.from(entry.content as Uint8Array), [1, 2, 3, 4]);
+});
+
+test("validateVoterInput cleans names and rejects bad numbers", () => {
+  assert.deepEqual(validateVoterInput({ name: " A   B ", phone: "98765 43210" }), { ok: true, name: "A B", phone: "919876543210" });
+  assert.equal(validateVoterInput({ name: "", phone: "9876543210" }).ok, false);
+  assert.equal(validateVoterInput({ name: "A", phone: "12345" }).ok, false);
 });

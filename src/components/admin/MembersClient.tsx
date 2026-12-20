@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Check, Copy, Download, Pencil, RefreshCw, Search } from "lucide-react";
 import { AdminShell } from "./AdminShell";
@@ -211,9 +212,12 @@ export function MembersClient({
               <div key={m.member_id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-[#0E2A26]">
+                    <Link
+                      href={`/admin/members/${m.member_id}`}
+                      className="block truncate font-semibold text-[#0B5F36] underline"
+                    >
                       {m.member_name}
-                    </p>
+                    </Link>
                     <p className="truncate text-xs text-[#55706A]">
                       {m.booth_name} •{" "}
                       <span className="font-mono">{m.member_phone}</span>
@@ -322,7 +326,9 @@ export function MembersClient({
                 filtered.map((m) => (
                   <tr key={m.member_id} className="hover:bg-[#F8FAF9]">
                     <td className="px-5 py-3.5 font-semibold text-[#0E2A26]">
-                      {m.member_name}
+                      <Link href={`/admin/members/${m.member_id}`} className="text-[#0B5F36] underline">
+                        {m.member_name}
+                      </Link>
                     </td>
                     <td className="px-5 py-3.5 text-[#55706A]">
                       {m.booth_name}
@@ -331,7 +337,9 @@ export function MembersClient({
                       <div className="font-mono text-xs">{m.member_phone}</div>
                     </td>
                     <td className="px-5 py-3.5">
-                      {m.active_recipients}
+                      <Link href={`/admin/members/${m.member_id}`} className="font-semibold text-[#0B5F36] underline">
+                        {m.active_recipients}
+                      </Link>
                       {m.opted_out_recipients > 0 && (
                         <span className="ml-1 text-xs text-[#55706A]">
                           ({m.opted_out_recipients} opted out)

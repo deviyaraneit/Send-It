@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { fetchAllPaged, getSupabaseAdmin } from "@/lib/supabase";
 import { getTodayIST, isValidDateString } from "@/lib/time";
+import { validateVoterInput } from "@/lib/voter-input";
 
 export async function GET(
   request: Request,
@@ -109,4 +110,35 @@ export async function GET(
       openCount: openMap.get(r.id)?.count ?? 0,
     })),
   });
+}
+
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  const checked = validateVoterInput(await request.json().catch(() => ({})));
+  if (!checked.ok) {
+    return NextResponse.json({ error: checked.error }, { status: 400 });
+  }
+
+  const { error } = await getSupabaseAdmin()
+    .from("recipients")
+    .insert({ member_id: id, name: checked.name, phone: checked.phone });
+
+  if (error) {
+    if (error.code === "23505") {
+      return NextResponse.json(
+        { error: "This member already has a voter with that number." },
+        { status: 409 }
+      );
+    }
+    return NextResponse.json({ error: "Could not add the voter." }, { status: 500 });
+  }
+
+  return NextResponse.json({ ok: true });
 }
