@@ -21,15 +21,22 @@ export function buildImagePageUrl(baseUrl: string, imageSlug: string): string {
   return `${cleanBase}/i/${encodeURIComponent(imageSlug)}`;
 }
 
-const BOLD = /\*\*\s*(.+?)\s*\*\*/g;
+const DOUBLE_STARS = /\*\*\s*(.+?)\s*\*\*/g;
+// WhatsApp's rule: stars hug the words and are not stuck inside a word or number.
+const BOLD = /(?<![\p{L}\p{N}*])\*(?![\s*])([^*\n]*?[^\s*])\*(?![\p{L}\p{N}*])/gu;
 
-/** Splits **bold** text: the odd-numbered parts are the bold ones. */
+/** WhatsApp writes bold with a single asterisk; **text** is accepted too. */
+function toSingleStars(text: string): string {
+  return text.replace(DOUBLE_STARS, "*$1*");
+}
+
+/** Splits *bold* text: the odd-numbered parts are the bold ones. */
 export function splitBold(text: string): string[] {
-  return text.split(BOLD);
+  return toSingleStars(text).split(BOLD);
 }
 
 export function stripBold(text: string): string {
-  return text.replace(BOLD, "$1");
+  return toSingleStars(text).replace(BOLD, "$1");
 }
 
 export function buildMessage(
@@ -39,8 +46,7 @@ export function buildMessage(
   const replacements: Record<string, string> = {
     name: vars.name.trim(),
     member: vars.member.trim(),
-    // WhatsApp writes bold with a single asterisk.
-    caption: vars.caption.trim().replace(BOLD, "*$1*"),
+    caption: toSingleStars(vars.caption.trim()),
     image_url: vars.image_url.trim(),
     stop_line: (vars.stop_line ?? "").trim(),
   };
