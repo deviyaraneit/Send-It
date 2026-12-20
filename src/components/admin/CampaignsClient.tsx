@@ -11,6 +11,7 @@ import {
 } from "@/lib/message";
 import { normalizePhone } from "@/lib/phone";
 import type { AppSettings } from "@/lib/types";
+import { parseVideoUrl } from "@/lib/video";
 
 interface CampaignRow {
   id: string;
@@ -24,6 +25,7 @@ interface CampaignRow {
   image_height: number;
   imageUrl: string;
   imagePageUrl: string;
+  video_url: string | null;
   created_at: string;
 }
 
@@ -48,6 +50,9 @@ export function CampaignsClient({
   const [caption, setCaption] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [editVideoUrl, setEditVideoUrl] = useState("");
+  const video = videoUrl.trim() ? parseVideoUrl(videoUrl) : null;
 
   // Live preview + test send
   const [testRecipientName, setTestRecipientName] = useState("José D'Souza");
@@ -87,8 +92,12 @@ export function CampaignsClient({
     setError("");
     setSuccess("");
 
-    if (!imageFile) {
-      setError("Please select an image to upload.");
+    if (videoUrl.trim() && !video) {
+      setError("That link is not a YouTube or Instagram video link.");
+      return;
+    }
+    if (!imageFile && video?.provider !== "youtube") {
+      setError(video ? "Please add a cover picture for the Instagram video." : "Please select an image to upload.");
       return;
     }
 
@@ -99,7 +108,8 @@ export function CampaignsClient({
       fd.set("title", title);
       fd.set("description", description);
       fd.set("caption", caption);
-      fd.set("image", imageFile);
+      fd.set("videoUrl", videoUrl.trim());
+      if (imageFile) fd.set("image", imageFile);
 
       const res = await fetch("/api/admin/campaigns", {
         method: "POST",
@@ -123,6 +133,7 @@ export function CampaignsClient({
       setDescription("");
       setCaption("");
       setImageFile(null);
+      setVideoUrl("");
       if (json.campaign) {
         setPreviewCampaignSlug(json.campaign.image_slug);
       }
@@ -171,6 +182,7 @@ export function CampaignsClient({
       fd.set("title", editTitle);
       fd.set("description", editDescription);
       fd.set("caption", editCaption);
+      fd.set("videoUrl", editVideoUrl.trim());
       if (editImageFile) {
         fd.set("image", editImageFile);
       }
@@ -308,13 +320,35 @@ export function CampaignsClient({
             </div>
 
             <div>
+              <label htmlFor="campaign-video" className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
+                YouTube or Instagram video link (optional)
+              </label>
+              <input
+                id="campaign-video"
+                type="text"
+                inputMode="url"
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
+                placeholder="Paste a video or reel link to show it instead of a picture"
+                className="min-h-[46px] w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-4 text-base text-[#0E2A26] focus:border-[#0B3D36] focus:outline-none"
+              />
+              {videoUrl.trim() && !video && (
+                <p className="mt-1 text-sm text-[#8A5200]">This is not a YouTube or Instagram video link.</p>
+              )}
+            </div>
+
+            <div>
               <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
-                Campaign Image
+                {video?.provider === "youtube"
+                  ? "Cover picture (optional, the YouTube thumbnail is used)"
+                  : video
+                    ? "Cover picture for the WhatsApp preview"
+                    : "Campaign Image"}
               </label>
               <input
                 type="file"
                 accept="image/*"
-                required
+                required={video?.provider !== "youtube"}
                 onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
                 className="block w-full rounded-2xl border border-dashed border-[#D3DED9] bg-[#F8FAF9] p-3 text-sm text-[#55706A] file:mr-4 file:rounded-full file:border-0 file:bg-[#0B3D36] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
               />
@@ -468,6 +502,11 @@ export function CampaignsClient({
                       <span className="text-xs text-[#55706A]">
                         {c.image_width}×{c.image_height}
                       </span>
+                      {c.video_url && (
+                        <span className="rounded-full bg-[#DDF2E6] px-3 py-0.5 text-xs font-bold text-[#0B5F36]">
+                          Video
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm text-[#0E2A26] line-clamp-2 mb-2">
                       {c.caption}
@@ -513,6 +552,7 @@ export function CampaignsClient({
                     setEditTitle(c.title ?? "");
                     setEditDescription(c.description ?? "");
                     setEditImageFile(null);
+                    setEditVideoUrl(c.video_url ?? "");
                   }}
                   className="inline-flex min-h-[44px] w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#D3DED9] px-4 py-2 text-sm font-semibold text-[#0E2A26] hover:bg-[#F1F5F3]"
                 >
@@ -540,7 +580,7 @@ export function CampaignsClient({
           onClick={() => setEditing(null)}
         >
           <div
-            className="w-full max-w-lg rounded-3xl border border-[#D3DED9] bg-white p-6"
+            className="max-h-full overflow-y-auto w-full max-w-lg rounded-3xl border border-[#D3DED9] bg-white p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
@@ -595,6 +635,21 @@ export function CampaignsClient({
                   value={editCaption}
                   onChange={(e) => setEditCaption(e.target.value)}
                   className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] p-3.5 text-sm"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="edit-video" className="block text-sm font-semibold text-[#0E2A26] mb-1">
+                  Video link (leave empty to show the picture)
+                </label>
+                <input
+                  id="edit-video"
+                  type="text"
+                  inputMode="url"
+                  value={editVideoUrl}
+                  onChange={(e) => setEditVideoUrl(e.target.value)}
+                  placeholder="YouTube or Instagram link"
+                  className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-3.5 py-3 text-sm"
                 />
               </div>
 

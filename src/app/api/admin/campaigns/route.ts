@@ -8,6 +8,7 @@ import { getCampaignImagePublicUrl, getSupabaseAdmin } from "@/lib/supabase";
 import { isValidDateString } from "@/lib/time";
 import { buildCampaignSlugBase, uniqueCampaignSlug } from "@/lib/campaign-slug";
 import type { Campaign } from "@/lib/types";
+import { fetchYouTubeThumbnail, parseVideoUrl } from "@/lib/video";
 
 export async function GET(request: Request) {
   if (!(await isAdminAuthenticated())) {
@@ -38,6 +39,12 @@ export async function POST(request: Request) {
     const description =
       String(formData.get("description") ?? "").trim().slice(0, 300) || null;
     const image = formData.get("image");
+    const videoRaw = String(formData.get("videoUrl") ?? "").trim();
+    const video = videoRaw ? parseVideoUrl(videoRaw) : null;
+    if (videoRaw && !video) {
+      return NextResponse.json({ error: "That link is not a YouTube or Instagram video link." }, { status: 400 });
+    }
+    const upload = image instanceof File && image.size > 0 ? image : null;
 
     if (!isValidDateString(date)) {
       return NextResponse.json(
@@ -53,9 +60,13 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!(image instanceof File) || image.size === 0) {
+    if (!upload && video?.provider !== "youtube") {
       return NextResponse.json(
-        { error: "Please upload an image for the campaign." },
+        {
+          error: video
+            ? "Please add a cover picture. Instagram does not provide one."
+            : "Please upload an image for the campaign.",
+        },
         { status: 400 }
       );
     }
@@ -78,7 +89,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const rawBuffer = Buffer.from(await image.arrayBuffer());
+    const rawBuffer = upload
+      ? Buffer.from(await upload.arrayBuffer())
+      : await fetchYouTubeThumbnail(video!.id);
+    if (!rawBuffer) {
+      return NextResponse.json(
+        { error: "Could not get the YouTube thumbnail. Please add a cover picture." },
+        { status: 400 }
+      );
+    }
     const processed = await processCampaignImage(rawBuffer);
 
     const slug = await uniqueCampaignSlug(
@@ -113,6 +132,7 @@ export async function POST(request: Request) {
         image_width: processed.width,
         image_height: processed.height,
         image_mime: processed.mime,
+        video_url: video?.watchUrl ?? null,
       })
       .select("*")
       .single();

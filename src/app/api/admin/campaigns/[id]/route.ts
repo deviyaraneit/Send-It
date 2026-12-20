@@ -6,6 +6,7 @@ import { buildImagePageUrl } from "@/lib/message";
 import { getCampaignImagePublicUrl, getSupabaseAdmin } from "@/lib/supabase";
 import { buildCampaignSlugBase, uniqueCampaignSlug } from "@/lib/campaign-slug";
 import type { Campaign } from "@/lib/types";
+import { fetchYouTubeThumbnail, parseVideoUrl } from "@/lib/video";
 
 export async function PATCH(
   request: Request,
@@ -48,8 +49,29 @@ export async function PATCH(
     let oldPathToDelete: string | null = null;
     let processedBytes: number | undefined;
 
-    if (image instanceof File && image.size > 0) {
-      const rawBuffer = Buffer.from(await image.arrayBuffer());
+    let rawBuffer: Buffer | null =
+      image instanceof File && image.size > 0 ? Buffer.from(await image.arrayBuffer()) : null;
+
+    if (formData.has("videoUrl")) {
+      const videoRaw = String(formData.get("videoUrl") ?? "").trim();
+      const video = videoRaw ? parseVideoUrl(videoRaw) : null;
+      if (videoRaw && !video) {
+        return NextResponse.json({ error: "That link is not a YouTube or Instagram video link." }, { status: 400 });
+      }
+      updates.video_url = video?.watchUrl ?? null;
+      // A new YouTube video brings its own thumbnail unless a picture was chosen.
+      if (!rawBuffer && video?.provider === "youtube" && video.watchUrl !== current.video_url) {
+        rawBuffer = await fetchYouTubeThumbnail(video.id);
+        if (!rawBuffer) {
+          return NextResponse.json(
+            { error: "Could not get the YouTube thumbnail. Please add a cover picture." },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
+    if (rawBuffer) {
       const processed = await processCampaignImage(rawBuffer);
       processedBytes = processed.sizeBytes;
 

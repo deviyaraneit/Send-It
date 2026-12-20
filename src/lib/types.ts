@@ -34,6 +34,7 @@ export interface Campaign {
   image_width: number;
   image_height: number;
   image_mime: string;
+  video_url: string | null;
   created_at: string;
 }
 
