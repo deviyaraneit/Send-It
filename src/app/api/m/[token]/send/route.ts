@@ -92,13 +92,17 @@ export async function POST(
     // 3. Verify recipient belongs to this member and is not opted out
     const { data: recipient, error: recErr } = await supabase
       .from("recipients")
-      .select("id, member_id, opted_out")
+      .select("id, member_id, opted_out, phone")
       .eq("id", recipientId)
       .eq("member_id", member.id)
       .maybeSingle();
 
     if (recErr || !recipient) {
       return NextResponse.json({ error: "Recipient not found" }, { status: 404 });
+    }
+
+    if (!recipient.phone) {
+      return NextResponse.json({ error: "Recipient has no number." }, { status: 400 });
     }
 
     if (recipient.opted_out) {

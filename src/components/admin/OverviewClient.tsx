@@ -644,7 +644,7 @@ export function OverviewClient({
                 </p>
               ) : drilldown ? (
                 <ul className="divide-y divide-[#D3DED9]">
-                  {drilldown.recipients.map((r) => (
+                  {drilldown.recipients.filter((r) => r.phone).map((r) => (
                     <li
                       key={r.id}
                       className="flex items-center justify-between gap-3 py-3"

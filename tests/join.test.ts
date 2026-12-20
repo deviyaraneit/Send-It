@@ -68,4 +68,5 @@ test("validateVoterInput cleans names and rejects bad numbers", () => {
   assert.deepEqual(validateVoterInput({ name: " A   B ", phone: "98765 43210" }), { ok: true, name: "A B", phone: "919876543210" });
   assert.equal(validateVoterInput({ name: "", phone: "9876543210" }).ok, false);
   assert.equal(validateVoterInput({ name: "A", phone: "12345" }).ok, false);
+  assert.deepEqual(validateVoterInput({ name: "A", phone: " " }), { ok: true, name: "A", phone: null });
 });

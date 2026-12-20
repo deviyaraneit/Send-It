@@ -39,12 +39,13 @@ export async function GET(
   const recipients = await fetchAllPaged<{
     id: string;
     name: string;
-    phone: string;
+    phone: string | null;
     opted_out: boolean;
+    shares_with: string | null;
   }>((from, to) =>
     supabase
       .from("recipients")
-      .select("id, name, phone, opted_out")
+      .select("id, name, phone, opted_out, shares_with")
       .eq("member_id", id)
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
@@ -105,6 +106,7 @@ export async function GET(
       name: r.name,
       phone: r.phone,
       optedOut: r.opted_out,
+      sharesWith: r.shares_with,
       sentAt: sentAtMap.get(r.id) ?? null,
       openedAt: openMap.get(r.id)?.first ?? null,
       openCount: openMap.get(r.id)?.count ?? 0,
@@ -126,9 +128,26 @@ export async function POST(
     return NextResponse.json({ error: checked.error }, { status: 400 });
   }
 
-  const { error } = await getSupabaseAdmin()
-    .from("recipients")
-    .insert({ member_id: id, name: checked.name, phone: checked.phone });
+  const supabase = getSupabaseAdmin();
+  const row = { member_id: id, name: checked.name, phone: checked.phone };
+  let { error } = await supabase.from("recipients").insert(row);
+
+  // Number already used by another voter of this member: keep the name, without a number.
+  let sharedWith: string | null = null;
+  if (error?.code === "23505" && checked.phone) {
+    const { data: keeper } = await supabase
+      .from("recipients")
+      .select("id, name")
+      .eq("member_id", id)
+      .eq("phone", checked.phone)
+      .maybeSingle();
+    if (keeper) {
+      sharedWith = keeper.name;
+      ({ error } = await supabase
+        .from("recipients")
+        .insert({ ...row, phone: null, shares_with: keeper.id }));
+    }
+  }
 
   if (error) {
     if (error.code === "23505") {
@@ -140,5 +159,5 @@ export async function POST(
     return NextResponse.json({ error: "Could not add the voter." }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, sharedWith });
 }

@@ -55,6 +55,7 @@ export async function loadMemberDashboardPayload(member: MemberRecord) {
       .select("id, name, phone, link_code")
       .eq("member_id", member.id)
       .eq("opted_out", false)
+      .not("phone", "is", null)
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
       .range(from, to)

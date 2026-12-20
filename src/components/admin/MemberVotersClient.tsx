@@ -8,8 +8,9 @@ import { AdminShell } from "./AdminShell";
 interface Voter {
   id: string;
   name: string;
-  phone: string;
+  phone: string | null;
   optedOut: boolean;
+  sharesWith: string | null;
 }
 
 interface MemberData {
@@ -51,7 +52,11 @@ export function MemberVotersClient({ appName, memberId }: { appName: string; mem
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
-    const json = (await res.json().catch(() => ({}))) as { error?: string; kept?: boolean };
+    const json = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      kept?: boolean;
+      sharedWith?: string | null;
+    };
     if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
     return json;
   }
@@ -63,10 +68,15 @@ export function MemberVotersClient({ appName, memberId }: { appName: string; mem
     setFormError("");
     try {
       const body = { name: form.name, phone: form.phone };
-      if (form.id) await call(`/api/admin/recipients/${form.id}`, "PATCH", body);
-      else await call(`/api/admin/members/${memberId}/recipients`, "POST", body);
+      const result = form.id
+        ? await call(`/api/admin/recipients/${form.id}`, "PATCH", body)
+        : await call(`/api/admin/members/${memberId}/recipients`, "POST", body);
       setForm(null);
-      setNotice(form.id ? "Voter updated." : "Voter added.");
+      setNotice(
+        result.sharedWith
+          ? `That number belongs to ${result.sharedWith}, so this voter was saved as "Number needed".`
+          : form.id ? "Voter updated." : "Voter added."
+      );
       await load();
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Could not save.");
@@ -105,11 +115,20 @@ export function MemberVotersClient({ appName, memberId }: { appName: string; mem
       return `${v.name} is back on the list.`;
     });
 
+  const moveNumberTo = (v: Voter) =>
+    void act(async () => {
+      await call(`/api/admin/recipients/${v.id}`, "PATCH", { useSharedNumber: true });
+      return `Messages for the family now go to ${v.name}.`;
+    });
+
   const q = query.trim().toLowerCase();
   const voters = data?.recipients ?? [];
-  const shown = voters.filter((v) => !q || v.name.toLowerCase().includes(q) || v.phone.includes(q));
-  const activeCount = voters.filter((v) => !v.optedOut).length;
-  const removedCount = voters.length - activeCount;
+  const shown = voters.filter((v) => !q || v.name.toLowerCase().includes(q) || (v.phone ?? "").includes(q));
+  const listed = voters.filter((v) => !v.optedOut);
+  const activeCount = listed.filter((v) => v.phone).length;
+  const neededCount = listed.length - activeCount;
+  const removedCount = voters.length - listed.length;
+  const nameById = new Map(voters.map((v) => [v.id, v.name]));
 
   return (
     <AdminShell
@@ -117,7 +136,7 @@ export function MemberVotersClient({ appName, memberId }: { appName: string; mem
       title={data ? data.member.name : "Member"}
       subtitle={
         data
-          ? `${data.member.boothName} • ${data.member.phone} • ${activeCount} voters${removedCount ? ` (${removedCount} removed)` : ""}`
+          ? `${data.member.boothName} • ${data.member.phone} • ${activeCount} voters with a number${neededCount ? ` • ${neededCount} need a number` : ""}${removedCount ? ` (${removedCount} removed)` : ""}`
           : "Loading…"
       }
       actions={
@@ -165,7 +184,16 @@ export function MemberVotersClient({ appName, memberId }: { appName: string; mem
               <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                 <div className={v.optedOut ? "text-[#55706A] line-through" : ""}>
                   <div className="text-sm font-semibold">{v.name}</div>
-                  <div className="font-mono text-xs text-[#55706A]">{v.phone}</div>
+                  {v.phone ? (
+                    <div className="font-mono text-xs text-[#55706A]">{v.phone}</div>
+                  ) : (
+                    <div className="text-xs font-semibold text-[#8A5200]">
+                      Number needed
+                      {v.sharesWith && nameById.has(v.sharesWith)
+                        ? ` • shares with ${nameById.get(v.sharesWith)}`
+                        : ""}
+                    </div>
+                  )}
                 </div>
                 <div className="flex gap-2">
                   {v.optedOut ? (
@@ -175,11 +203,16 @@ export function MemberVotersClient({ appName, memberId }: { appName: string; mem
                     </button>
                   ) : (
                     <>
+                      {!v.phone && v.sharesWith && nameById.has(v.sharesWith) && (
+                        <button type="button" disabled={busy} onClick={() => moveNumberTo(v)} className={button}>
+                          Send to this person
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
                           setFormError("");
-                          setForm({ id: v.id, name: v.name, phone: v.phone.slice(-10) });
+                          setForm({ id: v.id, name: v.name, phone: (v.phone ?? "").slice(-10) });
                         }}
                         className={button}
                       >
@@ -222,12 +255,11 @@ export function MemberVotersClient({ appName, memberId }: { appName: string; mem
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               className="mb-4 min-h-[44px] w-full rounded-2xl border border-[#D3DED9] px-4 text-sm"
             />
-            <label className="mb-1 block text-sm font-semibold" htmlFor="voter-phone">Phone number</label>
+            <label className="mb-1 block text-sm font-semibold" htmlFor="voter-phone">Phone number (leave blank if not known)</label>
             <input
               id="voter-phone"
               type="tel"
               inputMode="numeric"
-              required
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               className="mb-5 min-h-[44px] w-full rounded-2xl border border-[#D3DED9] px-4 text-sm"
