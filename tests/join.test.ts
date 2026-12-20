@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
+import * as XLSX from "xlsx";
 import { processJoinPhoto, validateJoinInput } from "../src/lib/join";
+import { buildZip, photoFileName, uniqueFileName } from "../src/lib/zip";
 
 const good = {
   name: "  Ganu   Vaigankar ",
@@ -44,4 +46,19 @@ test("processJoinPhoto shrinks a large photo to a small JPEG", async () => {
 
 test("processJoinPhoto rejects a non-image file", async () => {
   await assert.rejects(() => processJoinPhoto(Buffer.from("not an image")));
+});
+
+test("photo file names use name and booth, and the ZIP is readable", () => {
+  assert.equal(photoFileName("Ganu / Vaigankar", 12), "Ganu Vaigankar_Booth12.jpg");
+  const used = new Set<string>();
+  const first = uniqueFileName(photoFileName("A B", 1), used);
+  const second = uniqueFileName(photoFileName("A B", 1), used);
+  assert.equal(second, "A B_Booth1 (2).jpg");
+
+  const data = new Uint8Array([1, 2, 3, 4]);
+  const zip = Buffer.concat(buildZip([{ name: first, data }, { name: second, data }]));
+  const cfb = XLSX.CFB.read(zip, { type: "buffer" });
+  const entry = XLSX.CFB.find(cfb, second);
+  assert.ok(entry);
+  assert.deepEqual(Array.from(entry.content as Uint8Array), [1, 2, 3, 4]);
 });

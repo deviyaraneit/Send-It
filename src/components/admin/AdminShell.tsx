@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Settings,
+  UserPlus,
   UserMinus,
   Users,
 } from "lucide-react";
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { href: "/admin/import", label: "Import", icon: FileSpreadsheet },
   { href: "/admin/members", label: "Members", icon: Users },
   { href: "/admin/reports", label: "Reports", icon: BarChart3 },
+  { href: "/admin/join", label: "Join form", icon: UserPlus },
   { href: "/admin/opt-outs", label: "Opt-outs", icon: UserMinus },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
