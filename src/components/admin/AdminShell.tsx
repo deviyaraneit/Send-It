@@ -18,6 +18,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/campaigns", label: "Campaigns", icon: CalendarDays },
   { href: "/admin/import", label: "Import", icon: FileSpreadsheet },
+  { href: "/admin/full-import", label: "Full list", icon: FileSpreadsheet },
   { href: "/admin/members", label: "Members", icon: Users },
   { href: "/admin/reports", label: "Reports", icon: BarChart3 },
   { href: "/admin/join", label: "Join form", icon: UserPlus },
