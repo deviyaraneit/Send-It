@@ -11,6 +11,7 @@ interface Voter {
   phone: string | null;
   optedOut: boolean;
   sharesWith: string | null;
+  constituency: string | null;
 }
 
 interface MemberData {
@@ -183,7 +184,14 @@ export function MemberVotersClient({ appName, memberId }: { appName: string; mem
             shown.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                 <div className={v.optedOut ? "text-[#55706A] line-through" : ""}>
-                  <div className="text-sm font-semibold">{v.name}</div>
+                  <div className="text-sm font-semibold">
+                    {v.name}
+                    {v.constituency && v.constituency !== "Poriem" && (
+                      <span className="ml-2 rounded-full bg-[#E6ECE9] px-2 py-0.5 text-xs font-medium text-[#55706A]">
+                        {v.constituency}
+                      </span>
+                    )}
+                  </div>
                   {v.phone ? (
                     <div className="font-mono text-xs text-[#55706A]">{v.phone}</div>
                   ) : (

@@ -42,10 +42,11 @@ export async function GET(
     phone: string | null;
     opted_out: boolean;
     shares_with: string | null;
+    constituency: string | null;
   }>((from, to) =>
     supabase
       .from("recipients")
-      .select("id, name, phone, opted_out, shares_with")
+      .select("id, name, phone, opted_out, shares_with, constituency")
       .eq("member_id", id)
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
@@ -107,6 +108,7 @@ export async function GET(
       phone: r.phone,
       optedOut: r.opted_out,
       sharesWith: r.shares_with,
+      constituency: r.constituency,
       sentAt: sentAtMap.get(r.id) ?? null,
       openedAt: openMap.get(r.id)?.first ?? null,
       openCount: openMap.get(r.id)?.count ?? 0,
