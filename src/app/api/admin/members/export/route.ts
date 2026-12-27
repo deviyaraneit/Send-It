@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     rows.map((r) => [
       r.booth_name,
       r.member_name,
-      r.member_phone,
+      r.member_phone ?? "",
       r.member_email ?? "",
       `${baseUrl}/m/${r.token}`,
       r.active ? "yes" : "no",

@@ -220,7 +220,7 @@ export function MembersClient({
                     </Link>
                     <p className="truncate text-xs text-[#55706A]">
                       {m.booth_name} •{" "}
-                      <span className="font-mono">{m.member_phone}</span>
+                      <span className="font-mono">{m.member_phone || "No number yet"}</span>
                     </p>
                     <p className="mt-1 text-xs text-[#55706A]">
                       {m.active_recipients} active recipients
@@ -334,7 +334,7 @@ export function MembersClient({
                       {m.booth_name}
                     </td>
                     <td className="px-5 py-3.5 text-[#55706A]">
-                      <div className="font-mono text-xs">{m.member_phone}</div>
+                      <div className="font-mono text-xs">{m.member_phone || "No number yet"}</div>
                     </td>
                     <td className="px-5 py-3.5">
                       <Link href={`/admin/members/${m.member_id}`} className="font-semibold text-[#0B5F36] underline">

@@ -8,7 +8,6 @@ import {
   type DbVoter,
   type FileMember,
   type FileVoter,
-  type OldVoter,
 } from "@/lib/voter-add";
 import { fetchAllPaged, getSupabaseAdmin } from "@/lib/supabase";
 import { generateMemberToken } from "@/lib/tokens";
@@ -28,11 +27,10 @@ export async function POST(request: Request) {
     const body = JSON.parse(json.toString("utf8")) as {
       members?: FileMember[];
       voters?: FileVoter[];
-      earlier?: OldVoter[];
       apply?: boolean;
     };
-    if (!body.members?.length || !body.voters?.length || !body.earlier?.length) {
-      return NextResponse.json({ error: "Both files are needed." }, { status: 400 });
+    if (!body.members?.length || !body.voters?.length) {
+      return NextResponse.json({ error: "The sheet has no members or voters." }, { status: 400 });
     }
 
     const supabase = getSupabaseAdmin();
@@ -54,7 +52,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `Booths not in the app: ${missing.join(", ")}` }, { status: 400 });
     }
 
-    const members = await fetchAllPaged<{ id: string; booth_id: string; name: string; phone: string; active: boolean }>(
+    const members = await fetchAllPaged<{ id: string; booth_id: string; name: string; phone: string | null; active: boolean }>(
       (from, to) =>
         supabase.from("members").select("id, booth_id, name, phone, active").order("id").range(from, to)
     );
@@ -64,7 +62,7 @@ export async function POST(request: Request) {
         id: m.id,
         booth: boothNumberById.get(m.booth_id)!,
         name: m.name,
-        phone: m.phone,
+        phone: m.phone ?? "",
         active: m.active,
       }));
     const inScope = new Set(dbMembers.map((m) => m.id));
@@ -81,7 +79,7 @@ export async function POST(request: Request) {
       allVoters.filter((v) => !inScope.has(v.member_id) && v.phone).map((v) => (v.phone as string).slice(-10))
     );
 
-    const plan = planVoterAdd(body.members, body.voters, body.earlier, dbMembers, dbVoters, otherPhones, () =>
+    const plan = planVoterAdd(body.members, body.voters, [], dbMembers, dbVoters, otherPhones, () =>
       crypto.randomUUID()
     );
 
@@ -102,7 +100,7 @@ export async function POST(request: Request) {
           id: m.id,
           booth_id: boothIdByNumber.get(m.booth)!,
           name: m.name,
-          phone: `91${m.phone}`,
+          phone: m.phone ? `91${m.phone}` : null,
           token: generateMemberToken(),
         }))
       );
@@ -114,6 +112,15 @@ export async function POST(request: Request) {
     }
     for (let i = 0; i < plan.newVoters.length; i += BATCH) {
       const { error } = await supabase.from("recipients").insert(plan.newVoters.slice(i, i + BATCH));
+      if (error) throw new Error(error.message);
+    }
+
+    for (const fill of plan.numberFills) {
+      const { error } = await supabase
+        .from("recipients")
+        .update({ phone: fill.phone, shares_with: null })
+        .eq("id", fill.id)
+        .is("phone", null);
       if (error) throw new Error(error.message);
     }
 

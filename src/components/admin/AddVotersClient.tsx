@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
-import type { FileMember, FileVoter, OldVoter, VoterAddPlan } from "@/lib/voter-add";
+import type { FileMember, FileVoter, VoterAddPlan } from "@/lib/voter-add";
 import { AdminShell } from "./AdminShell";
 
 type Summary = VoterAddPlan["summary"];
@@ -14,7 +14,6 @@ interface Result {
 interface Rows {
   members: FileMember[];
   voters: FileVoter[];
-  earlier: OldVoter[];
 }
 
 async function gzip(text: string): Promise<Blob> {
@@ -34,8 +33,7 @@ function downloadCsv(name: string, header: string[], rows: Array<Array<string | 
 }
 
 export function AddVotersClient({ appName }: { appName: string }) {
-  const [newSheet, setNewSheet] = useState<{ members: FileMember[]; voters: FileVoter[]; name: string } | null>(null);
-  const [earlier, setEarlier] = useState<{ rows: OldVoter[]; name: string } | null>(null);
+  const [fileName, setFileName] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [ready, setReady] = useState<Rows | null>(null);
   const [busy, setBusy] = useState("");
@@ -54,22 +52,7 @@ export function AddVotersClient({ appName }: { appName: string }) {
     return json as Result;
   }
 
-  async function preview(nextNew: typeof newSheet, nextEarlier: typeof earlier) {
-    if (!nextNew || !nextEarlier) return;
-    setBusy("Preparing the preview… (nothing is changed)");
-    try {
-      const rows = { members: nextNew.members, voters: nextNew.voters, earlier: nextEarlier.rows };
-      const next = await send(rows, false);
-      setReady(rows);
-      setResult(next);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not prepare the preview.");
-    } finally {
-      setBusy("");
-    }
-  }
-
-  async function pick(kind: "new" | "earlier", e: ChangeEvent<HTMLInputElement>) {
+  async function pick(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
@@ -77,19 +60,14 @@ export function AddVotersClient({ appName }: { appName: string }) {
     setDone("");
     setResult(null);
     setReady(null);
+    setFileName(file.name);
     setBusy("Reading the file…");
     try {
-      const lib = await import("@/lib/voter-add-file");
-      const data = await file.arrayBuffer();
-      if (kind === "new") {
-        const parsed = { ...lib.readNewSheet(data), name: file.name };
-        setNewSheet(parsed);
-        await preview(parsed, earlier);
-      } else {
-        const parsed = { rows: lib.readEarlierSheet(data), name: file.name };
-        setEarlier(parsed);
-        await preview(newSheet, parsed);
-      }
+      const { readNewSheet } = await import("@/lib/voter-add-file");
+      const rows = readNewSheet(await file.arrayBuffer());
+      setBusy("Preparing the preview… (nothing is changed)");
+      setResult(await send(rows, false));
+      setReady(rows);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not read the file.");
     } finally {
@@ -121,7 +99,7 @@ export function AddVotersClient({ appName }: { appName: string }) {
   const counts: Array<[string, number]> = s
     ? [
         ["Voters in the app now", s.appVoters],
-        ["Voters in the new sheet", s.sheetVoters],
+        ["Voters in the sheet", s.sheetVoters],
         ["Already in the app (same voter ID)", s.alreadyInApp],
         ["New people to add", s.newPeople],
         ["…with a number", s.newWithNumber],
@@ -132,26 +110,18 @@ export function AddVotersClient({ appName }: { appName: string }) {
         ["App voters I could not identify", s.appVotersUnidentified],
         ["Members to add", s.membersToAdd.length],
         ["Members getting new voters", s.membersGettingNewVoters],
+        ["Missing numbers filled in", s.numbersFilled],
       ]
     : [];
   const d = s?.distribution;
 
   return (
     <AdminShell appName={appName} title="Add new voters" subtitle="Preview first. Nothing changes until you press Add.">
-      <div className="grid gap-3 sm:grid-cols-2">
-        {(
-          [
-            ["new", "1. The new sheet", newSheet?.name],
-            ["earlier", "2. The earlier Poriem sheet", earlier?.name],
-          ] as const
-        ).map(([kind, label, picked]) => (
-          <label key={kind} className="flex cursor-pointer flex-col gap-1 rounded-2xl border border-dashed border-[#D3DED9] bg-white p-4">
-            <span className="text-sm font-semibold text-[#0E2A26]">{label}</span>
-            <span className="text-xs text-[#55706A]">{picked ?? "Choose an Excel file"}</span>
-            <input type="file" accept=".xlsx" disabled={Boolean(busy)} onChange={(e) => void pick(kind, e)} className="sr-only" />
-          </label>
-        ))}
-      </div>
+      <label className="flex cursor-pointer flex-col gap-1 rounded-2xl border border-dashed border-[#D3DED9] bg-white p-4">
+        <span className="text-sm font-semibold text-[#0E2A26]">Voter sheet</span>
+        <span className="text-xs text-[#55706A]">{fileName || "Choose an Excel file"}</span>
+        <input type="file" accept=".xlsx" disabled={Boolean(busy)} onChange={(e) => void pick(e)} className="sr-only" />
+      </label>
 
       {busy && <p role="status" className="mt-4 text-sm font-semibold text-[#55706A]">{busy}</p>}
       {error && <div role="alert" className="mt-4 rounded-2xl bg-[#FDF3E3] px-4 py-3 text-sm font-medium text-[#8A5200]">{error}</div>}
@@ -169,9 +139,12 @@ export function AddVotersClient({ appName }: { appName: string }) {
           </div>
 
           <div className="rounded-2xl border border-[#D3DED9] bg-white p-4 text-sm">
-            <h2 className="font-semibold">Voters per member after adding ({d.members} members)</h2>
+            <h2 className="font-semibold">Voters with a number, per member, after adding ({d.members} members)</h2>
             <p className="mt-1 text-[#55706A]">
               Smallest {d.min} · middle {d.median} · largest {d.max} · 1 in 10 members has under {d.p10} · 1 in 10 has over {d.p90}
+            </p>
+            <p className="mt-1 text-[#55706A]">
+              Counting those without a number too: smallest {s.listed.min} · middle {s.listed.median} · largest {s.listed.max}
             </p>
             <ul className="mt-2 grid grid-cols-2 gap-x-6 sm:grid-cols-3">
               {d.buckets.map((b) => (
@@ -185,7 +158,7 @@ export function AddVotersClient({ appName }: { appName: string }) {
           {(
             [
               ["Members to add", s.membersToAdd],
-              ["Members in the sheet without a number (not added)", s.membersSkippedNoNumber],
+              ["Added without a number (cannot sign in until you fill it in)", s.membersAddedNoNumber],
               ["Matched by name (the app's number is kept)", s.membersMatchedByName],
             ] as const
           ).map(([label, items]) =>

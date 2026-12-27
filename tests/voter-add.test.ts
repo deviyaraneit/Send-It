@@ -50,9 +50,11 @@ test("matches by voter ID, keeps the app's number, adds only new people", () => 
 
 test("new people go to the shortest lists, never to members who are not in the sheet", () => {
   const plan = planVoterAdd(sheetMembers, sheetVoters, earlier, members, dbVoters, new Set(), ids());
-  assert.equal(plan.newMembers.length, 1); // "Brand New"
-  assert.deepEqual(plan.summary.membersSkippedNoNumber, ["Booth 1: No Number"]);
+  assert.equal(plan.newMembers.length, 2); // "Brand New" and "No Number"
+  assert.deepEqual(plan.summary.membersAddedNoNumber, ["Booth 1: No Number"]);
   const brandNew = plan.newMembers[0].id;
+  const noNumber = plan.newMembers[1].id;
+  assert.ok(plan.newVoters.filter((v) => v.phone).every((v) => v.member_id !== noNumber));
   // Asha and the new member are empty, Busy Member has 2: the two with numbers go to the empty ones.
   const withNumber = plan.newVoters.filter((v) => v.phone);
   assert.deepEqual(withNumber.map((v) => v.member_id).sort(), ["m1", brandNew].sort());
@@ -66,7 +68,7 @@ test("running it again adds nothing", () => {
   const added: DbVoter[] = first.newVoters.map((v) => ({ ...v, opted_out: false }));
   const allMembers = [
     ...members,
-    ...first.newMembers.map((m) => ({ id: m.id, booth: m.booth, name: m.name, phone: `91${m.phone}`, active: true })),
+    ...first.newMembers.map((m) => ({ id: m.id, booth: m.booth, name: m.name, phone: m.phone ? `91${m.phone}` : "", active: true })),
   ];
   const second = planVoterAdd(sheetMembers, sheetVoters, earlier, allMembers, [...tagged, ...added], new Set(), ids());
   assert.equal(second.newMembers.length, 0);
@@ -79,4 +81,18 @@ test("a shared number is tagged to the person with the same name", () => {
   const plan = planVoterAdd(sheetMembers, [[1, "A", "Ravi", "9111111111", "Poriem"], [1, "B", "Sita", "", "Poriem"]], shared, members, [dbVoters[0]], new Set(), ids());
   assert.deepEqual(plan.epicTags, [{ id: "v1", epic: "A" }]);
   assert.equal(plan.summary.newPeople, 1); // Sita is a different person
+});
+
+test("fills a missing number only when nobody else has it", () => {
+  const blanks: DbVoter[] = [
+    { id: "v1", member_id: "m2", name: "Ravi", phone: null, epic: "E1", opted_out: false },
+    { id: "v2", member_id: "m2", name: "Sunil", phone: null, epic: "E2", opted_out: false },
+    { id: "v3", member_id: "m2", name: "Old", phone: "919333333333", epic: "E3", opted_out: false },
+  ];
+  const sheet: FileVoter[] = [
+    [1, "E1", "Ravi", "9444444444", "Poriem"],
+    [1, "E2", "Sunil", "9333333333", "Poriem"], // already used by "Old"
+  ];
+  const plan = planVoterAdd(sheetMembers, sheet, [], members, blanks, new Set(), ids());
+  assert.deepEqual(plan.numberFills, [{ id: "v1", phone: "919444444444" }]);
 });

@@ -137,7 +137,7 @@ export function MemberVotersClient({ appName, memberId }: { appName: string; mem
       title={data ? data.member.name : "Member"}
       subtitle={
         data
-          ? `${data.member.boothName} • ${data.member.phone} • ${activeCount} voters with a number${neededCount ? ` • ${neededCount} need a number` : ""}${removedCount ? ` (${removedCount} removed)` : ""}`
+          ? `${data.member.boothName} • ${data.member.phone || "no number yet"} • ${activeCount} voters with a number${neededCount ? ` • ${neededCount} need a number` : ""}${removedCount ? ` (${removedCount} removed)` : ""}`
           : "Loading…"
       }
       actions={

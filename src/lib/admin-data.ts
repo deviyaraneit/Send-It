@@ -124,7 +124,7 @@ export async function loadOverviewData(requestedDate?: string | null) {
       return {
         memberId: m.member_id,
         memberName: m.member_name,
-        memberPhone: m.member_phone,
+        memberPhone: m.member_phone ?? "",
         memberActive: m.member_active,
         boothId: m.booth_id,
         boothName: m.booth_name,
@@ -190,6 +190,7 @@ export async function loadMembersDirectoryData(baseUrl: string) {
 
   return rows.map((r) => ({
     ...r,
+    member_phone: r.member_phone ?? "",
     active_recipients: Number(r.active_recipients || 0),
     opted_out_recipients: Number(r.opted_out_recipients || 0),
     link: `${baseUrl}/m/${r.token}`,

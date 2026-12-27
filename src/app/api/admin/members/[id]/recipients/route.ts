@@ -98,7 +98,7 @@ export async function GET(
     member: {
       id: member.id,
       name: member.name,
-      phone: member.phone,
+      phone: member.phone ?? "",
       active: member.active,
       boothName: boothObj?.name ?? "",
     },

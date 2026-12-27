@@ -8,7 +8,7 @@ export type FileVoter = [number, string, string, string, string];
 /** Earlier sheet: [voter ID, name (only when the number is shared), 10-digit mobile] */
 export type OldVoter = [string, string, string];
 
-export interface DbMember { id: string; booth: number; name: string; phone: string; active: boolean }
+export interface DbMember { id: string; booth: number; name: string; phone: string; active: boolean } // phone "" = not known yet
 export interface DbVoter {
   id: string;
   member_id: string;
@@ -31,6 +31,8 @@ export interface VoterAddPlan {
   newMembers: Array<{ id: string; booth: number; name: string; phone: string }>;
   epicTags: Array<{ id: string; epic: string }>;
   newVoters: NewVoter[];
+  /** App voters who had no number and now get the one in the sheet. */
+  numberFills: Array<{ id: string; phone: string }>;
   /** Same person, different number in the sheet: the app's number is kept. */
   phoneDiffs: Array<{ booth: number; name: string; appPhone: string; sheetPhone: string }>;
   /** New people added without a number because the number is already used. */
@@ -50,7 +52,9 @@ export interface VoterAddPlan {
     membersInSheet: number;
     membersMatched: number;
     membersToAdd: string[];
-    membersSkippedNoNumber: string[];
+    membersAddedNoNumber: string[];
+    numbersFilled: number;
+    listed: { min: number; median: number; max: number };
     membersMatchedByName: string[];
     membersNotInSheet: number;
     membersGettingNewVoters: number;
@@ -93,7 +97,7 @@ export function planVoterAdd(
   const byBoothPhone = new Map<string, DbMember>();
   const byBooth = new Map<number, DbMember[]>();
   for (const m of dbMembers) {
-    byBoothPhone.set(`${m.booth}|${m.phone.slice(-10)}`, m);
+    if (m.phone) byBoothPhone.set(`${m.booth}|${m.phone.slice(-10)}`, m);
     const list = byBooth.get(m.booth);
     if (list) list.push(m);
     else byBooth.set(m.booth, [m]);
@@ -102,7 +106,7 @@ export function planVoterAdd(
   const usedDb = new Set<string>();
   const label = (b: number, n: string) => `Booth ${b}: ${n}`;
   const matchedByName: string[] = [];
-  const skipped: string[] = [];
+  const addedNoNumber: string[] = [];
   const newMembers: VoterAddPlan["newMembers"] = [];
   const createdByPhone = new Map<string, string>();
   const key = (m: FileMember) => `${m[0]}|${m[1]}`;
@@ -126,16 +130,13 @@ export function planVoterAdd(
       matchedByName.push(label(booth, name));
       continue;
     }
-    if (!phone) {
-      skipped.push(label(booth, name));
-      continue;
-    }
-    const ck = `${booth}|${phone}`;
+    const ck = `${booth}|${phone || nameKey(name)}`;
     let id = createdByPhone.get(ck);
     if (!id) {
       id = makeId();
       createdByPhone.set(ck, id);
       newMembers.push({ id, booth, name: name.replace(/\s+/g, " ").trim(), phone });
+      if (!phone) addedNoNumber.push(label(booth, name));
     }
     resolved.set(key(fm), id);
   }
@@ -190,14 +191,18 @@ export function planVoterAdd(
     epicTags.push({ id: v.id, epic: pick.epic });
   }
   const appById = new Map(dbVoters.map((v) => [v.id, v]));
+  // Members with no number cannot send, so they only get voters who have no number either.
+  const noNumberMembers = new Set([...dbMembers, ...newMembers].filter((m) => !m.phone).map((m) => m.id));
 
   // ---------- compare the sheet with the app ----------
   const appPhones = new Set<string>(otherPhones);
   for (const v of dbVoters) if (v.phone) appPhones.add(v.phone.slice(-10));
   const phoneDiffs: VoterAddPlan["phoneDiffs"] = [];
   const blankAdded: VoterAddPlan["blankAdded"] = [];
-  const toAdd: Array<{ booth: number; epic: string; name: string; phone: string; constituency: string }> = [];
+  const numberFills: VoterAddPlan["numberFills"] = [];
+  const fillIds = new Set<string>();
   const usedNew = new Set<string>();
+  const toAdd: Array<{ booth: number; epic: string; name: string; phone: string; constituency: string }> = [];
   const seenEpic = new Set<string>();
   let alreadyInApp = 0;
   for (const [booth, epic, name, phone, constituency] of fileVoters) {
@@ -211,6 +216,12 @@ export function planVoterAdd(
       if (app && phone && appPhone && appPhone !== phone) {
         phoneDiffs.push({ booth, name, appPhone, sheetPhone: phone });
       }
+      // A number the app was missing, as long as nobody else has it.
+      if (app && phone && !appPhone && !app.opted_out && !appPhones.has(phone) && !usedNew.has(phone)) {
+        usedNew.add(phone);
+        fillIds.add(app.id);
+        numberFills.push({ id: app.id, phone: `91${phone}` });
+      }
       continue;
     }
     toAdd.push({ booth, epic, name: name.replace(/\s+/g, " ").trim(), phone, constituency });
@@ -223,7 +234,7 @@ export function planVoterAdd(
   for (const v of dbVoters) {
     if (v.opted_out) continue;
     bump(listed, v.member_id);
-    if (v.phone) bump(load, v.member_id);
+    if (v.phone || fillIds.has(v.id)) bump(load, v.member_id);
   }
   const fallback = (booth: number) =>
     dbMembers.filter((m) => m.booth === booth && m.active).map((m) => m.id);
@@ -237,13 +248,15 @@ export function planVoterAdd(
     ids.reduce((best, id) => ((counts.get(id) ?? 0) < (counts.get(best) ?? 0) ? id : best), ids[0]);
 
   for (const p of toAdd) {
-    const ids = eligible.get(p.booth)?.length ? eligible.get(p.booth)! : fallback(p.booth);
+    const inBooth = eligible.get(p.booth)?.length ? eligible.get(p.booth)! : fallback(p.booth);
+    const conflict = p.phone && (appPhones.has(p.phone) || usedNew.has(p.phone));
+    const phone = p.phone && !conflict ? p.phone : "";
+    const senders = inBooth.filter((id) => !noNumberMembers.has(id));
+    const ids = phone && senders.length ? senders : inBooth;
     if (ids.length === 0) {
       noMember++;
       continue;
     }
-    const conflict = p.phone && (appPhones.has(p.phone) || usedNew.has(p.phone));
-    const phone = p.phone && !conflict ? p.phone : "";
     if (phone) usedNew.add(phone);
     else if (p.phone) {
       blankAdded.push({ booth: p.booth, name: p.name, sheetPhone: p.phone, constituency: p.constituency });
@@ -269,6 +282,7 @@ export function planVoterAdd(
   // ---------- how the lists look afterwards ----------
   const everyone = [...dbMembers.map((m) => m.id), ...newMembers.map((m) => m.id)];
   const counts = everyone.map((id) => load.get(id) ?? 0).sort((a, b) => a - b);
+  const listedCounts = everyone.map((id) => listed.get(id) ?? 0).sort((a, b) => a - b);
   const bucket = (lo: number, hi: number) => counts.filter((n) => n >= lo && n <= hi).length;
   const buckets = [
     { label: "under 20", count: bucket(0, 19) },
@@ -283,6 +297,7 @@ export function planVoterAdd(
     newMembers,
     epicTags,
     newVoters,
+    numberFills,
     phoneDiffs,
     blankAdded,
     summary: {
@@ -300,7 +315,13 @@ export function planVoterAdd(
       membersInSheet: new Set(resolved.values()).size,
       membersMatched: usedDb.size,
       membersToAdd: newMembers.map((m) => label(m.booth, m.name)),
-      membersSkippedNoNumber: skipped,
+      membersAddedNoNumber: addedNoNumber,
+      numbersFilled: numberFills.length,
+      listed: {
+        min: listedCounts[0] ?? 0,
+        median: pct(listedCounts, 0.5),
+        max: listedCounts[listedCounts.length - 1] ?? 0,
+      },
       membersMatchedByName: matchedByName,
       membersNotInSheet: dbMembers.filter((m) => !usedDb.has(m.id)).length,
       membersGettingNewVoters: receivers.size,
