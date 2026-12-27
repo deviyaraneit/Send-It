@@ -112,6 +112,12 @@ export default async function MemberHomePage() {
             <p className="text-[#55706A]">
               When today&apos;s message is published, your list will appear here automatically.
             </p>
+            <Link
+              href={`/m/${member.token}/voters`}
+              className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#0B3D36] px-6 text-base font-semibold text-white"
+            >
+              My voters form
+            </Link>
           </div>
         </div>
       </main>

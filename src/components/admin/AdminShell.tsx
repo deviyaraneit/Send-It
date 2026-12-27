@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   CalendarDays,
+  ClipboardList,
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { href: "/admin/import", label: "Import", icon: FileSpreadsheet },
   { href: "/admin/add-voters", label: "Add voters", icon: FileSpreadsheet },
   { href: "/admin/members", label: "Members", icon: Users },
+  { href: "/admin/voter-form", label: "Voter form", icon: ClipboardList },
   { href: "/admin/reports", label: "Reports", icon: BarChart3 },
   { href: "/admin/join", label: "Join form", icon: UserPlus },
   { href: "/admin/opt-outs", label: "Opt-outs", icon: UserMinus },

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { fetchAllPaged, getSupabaseAdmin } from "@/lib/supabase";
 import { getTodayIST, isValidDateString } from "@/lib/time";
+import { effectiveAnswer, toAnswer, type VoterCheckRow } from "@/lib/voter-check";
 import { validateVoterInput } from "@/lib/voter-input";
 
 export async function GET(
@@ -43,10 +44,11 @@ export async function GET(
     opted_out: boolean;
     shares_with: string | null;
     constituency: string | null;
+    voter_checks: VoterCheckRow | VoterCheckRow[] | null;
   }>((from, to) =>
     supabase
       .from("recipients")
-      .select("id, name, phone, opted_out, shares_with, constituency")
+      .select("id, name, phone, opted_out, shares_with, constituency, voter_checks(from_my_booth, met, feedback)")
       .eq("member_id", id)
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
@@ -109,6 +111,7 @@ export async function GET(
       optedOut: r.opted_out,
       sharesWith: r.shares_with,
       constituency: r.constituency,
+      answer: effectiveAnswer(toAnswer(r.voter_checks)),
       sentAt: sentAtMap.get(r.id) ?? null,
       openedAt: openMap.get(r.id)?.first ?? null,
       openCount: openMap.get(r.id)?.count ?? 0,

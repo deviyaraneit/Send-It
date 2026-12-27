@@ -12,6 +12,7 @@ interface Voter {
   optedOut: boolean;
   sharesWith: string | null;
   constituency: string | null;
+  answer: { fromBooth: boolean | null; met: boolean | null; feedback: string };
 }
 
 interface MemberData {
@@ -200,6 +201,13 @@ export function MemberVotersClient({ appName, memberId }: { appName: string; mem
                       {v.sharesWith && nameById.has(v.sharesWith)
                         ? ` • shares with ${nameById.get(v.sharesWith)}`
                         : ""}
+                    </div>
+                  )}
+                  {v.answer.fromBooth !== null && (
+                    <div className="mt-1 text-xs text-[#0B5F36]">
+                      {v.answer.fromBooth ? "From booth" : "Not from booth"}
+                      {v.answer.met === null ? "" : v.answer.met ? " • Met" : " • Not met"}
+                      {v.answer.feedback && <span className="block text-[#55706A]">&ldquo;{v.answer.feedback}&rdquo;</span>}
                     </div>
                   )}
                 </div>
