@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { LocalGreeting } from "@/components/member/LocalGreeting";
 import { MemberAccessNotice } from "@/components/member/MemberAccessNotice";
 import { MemberDashboardClient } from "@/components/member/MemberDashboardClient";
+import { SignOutButton } from "@/components/member/SignOutButton";
 import { loadMemberDashboardPayload } from "@/lib/member-dashboard";
 import { getSessionMemberIds } from "@/lib/member-session";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -98,7 +99,10 @@ export default async function MemberHomePage() {
           <div className="mx-auto max-w-lg">
             <div className="flex items-center justify-between text-sm text-[#8FE3B5] font-semibold mb-2">
               <span>{payload.appName}</span>
-              <span>{payload.todayLabel}</span>
+              <span className="flex items-center gap-2">
+                {payload.todayLabel}
+                <SignOutButton />
+              </span>
             </div>
             <LocalGreeting memberName={member.name} />
             <p className="text-sm text-white/75 mt-1">{boothName}</p>

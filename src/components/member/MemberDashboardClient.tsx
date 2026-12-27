@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { Check, ClipboardList, LogOut, RotateCcw, Send, AlertCircle } from "lucide-react";
 import { LocalGreeting } from "./LocalGreeting";
+import { SignOutButton } from "./SignOutButton";
 import { SHOW_VOTER_FORM_BUTTON } from "@/lib/voter-check";
 
 export interface MemberRecipientItem {
@@ -195,6 +196,9 @@ export function MemberDashboardClient({
           >
             Review list
           </button>
+          <div className="mt-4">
+            <SignOutButton />
+          </div>
           {SHOW_VOTER_FORM_BUTTON && (
             <Link
               href={`/m/${token}/voters`}

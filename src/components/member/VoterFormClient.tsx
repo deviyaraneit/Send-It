@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertCircle, ArrowLeft, Check, Search } from "lucide-react";
 import type { FormVoter } from "@/lib/member-voters";
 import { FEEDBACK_MAX, isAnswered, type VoterAnswer } from "@/lib/voter-check";
+import { SignOutButton } from "./SignOutButton";
 
 type SaveState = "typing" | "saving" | "saved" | "error" | "signin";
 
@@ -140,13 +141,16 @@ export function VoterFormClient({
     <main className="min-h-screen bg-[#F1F5F3] pb-12">
       <header className="bg-[#0B3D36] px-4 pb-6 pt-5 text-white">
         <div className="mx-auto max-w-lg">
-          <Link
-            href={`/m/${token}`}
-            className="mb-3 inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#8FE3B5]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Today&apos;s messages
-          </Link>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <Link
+              href={`/m/${token}`}
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#8FE3B5]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Today&apos;s messages
+            </Link>
+            <SignOutButton />
+          </div>
           <p className="text-sm font-semibold text-[#8FE3B5]">{appName}</p>
           <h1 className="text-2xl font-bold">My voters</h1>
           <p className="mt-1 text-sm text-white/75">
