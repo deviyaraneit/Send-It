@@ -98,11 +98,10 @@ export default async function MemberHomePage() {
         <header className="bg-[#0B3D36] text-white px-4 pt-6 pb-7">
           <div className="mx-auto max-w-lg">
             <div className="flex items-center justify-between text-sm text-[#8FE3B5] font-semibold mb-2">
-              <span>{payload.appName}</span>
-              <span className="flex items-center gap-2">
-                {payload.todayLabel}
-                <SignOutButton />
+              <span>
+                {payload.appName} • {payload.todayLabel}
               </span>
+              <SignOutButton />
             </div>
             <LocalGreeting memberName={member.name} />
             <p className="text-sm text-white/75 mt-1">{boothName}</p>

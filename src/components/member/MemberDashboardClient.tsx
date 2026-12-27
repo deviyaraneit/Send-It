@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { Check, ClipboardList, LogOut, RotateCcw, Send, AlertCircle } from "lucide-react";
+import { Check, ClipboardList, RotateCcw, Send, AlertCircle } from "lucide-react";
 import { LocalGreeting } from "./LocalGreeting";
 import { SignOutButton } from "./SignOutButton";
 import { SHOW_VOTER_FORM_BUTTON } from "@/lib/voter-check";
@@ -147,14 +147,12 @@ export function MemberDashboardClient({
     void persistAction(recipientId, failed.action);
   }
 
-  async function handleSignOut() {
-    await fetch("/api/m/logout", { method: "POST" });
-    window.location.href = "/m/login";
-  }
-
   if (isCompleted && !reviewingList) {
     return (
-      <main className="min-h-screen bg-[#0B3D36] text-white flex flex-col items-center justify-center px-5 py-10">
+      <main className="relative min-h-screen bg-[#0B3D36] text-white flex flex-col items-center justify-center px-5 py-16">
+        <div className="absolute right-4 top-5">
+          <SignOutButton />
+        </div>
         <div className="w-full max-w-md text-center">
           <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#138A4E] text-white">
             <Check className="h-10 w-10 stroke-[2.5]" />
@@ -196,9 +194,6 @@ export function MemberDashboardClient({
           >
             Review list
           </button>
-          <div className="mt-4">
-            <SignOutButton />
-          </div>
           {SHOW_VOTER_FORM_BUTTON && (
             <Link
               href={`/m/${token}/voters`}
@@ -221,14 +216,7 @@ export function MemberDashboardClient({
             <span>
               {appName} • {campaignDateLabel}
             </span>
-            <button
-              type="button"
-              onClick={() => void handleSignOut()}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/20 px-3 py-1 text-xs font-semibold text-white/90 hover:bg-white/10"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Sign out</span>
-            </button>
+            <SignOutButton />
           </div>
           <LocalGreeting memberName={memberName} />
           <p className="text-sm text-white/75 mt-1">{boothName}</p>
