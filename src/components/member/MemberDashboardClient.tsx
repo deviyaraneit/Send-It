@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { Check, ClipboardList, LogOut, RotateCcw, Send, AlertCircle } from "lucide-react";
 import { LocalGreeting } from "./LocalGreeting";
+import { SHOW_VOTER_FORM_BUTTON } from "@/lib/voter-check";
 
 export interface MemberRecipientItem {
   id: string;
@@ -194,12 +195,14 @@ export function MemberDashboardClient({
           >
             Review list
           </button>
-          <Link
-            href={`/m/${token}/voters`}
-            className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#8FE3B5] px-6 py-3 text-base font-bold text-[#0B3D36]"
-          >
-            My voters form
-          </Link>
+          {SHOW_VOTER_FORM_BUTTON && (
+            <Link
+              href={`/m/${token}/voters`}
+              className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#8FE3B5] px-6 py-3 text-base font-bold text-[#0B3D36]"
+            >
+              My voters form
+            </Link>
+          )}
         </div>
       </main>
     );
@@ -226,13 +229,15 @@ export function MemberDashboardClient({
           <LocalGreeting memberName={memberName} />
           <p className="text-sm text-white/75 mt-1">{boothName}</p>
 
-          <Link
-            href={`/m/${token}/voters`}
-            className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#8FE3B5] px-5 text-base font-bold text-[#0B3D36]"
-          >
-            <ClipboardList className="h-5 w-5" />
-            My voters form
-          </Link>
+          {SHOW_VOTER_FORM_BUTTON && (
+            <Link
+              href={`/m/${token}/voters`}
+              className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#8FE3B5] px-5 text-base font-bold text-[#0B3D36]"
+            >
+              <ClipboardList className="h-5 w-5" />
+              My voters form
+            </Link>
+          )}
 
           {/* Progress card */}
           <div className="mt-5 rounded-2xl bg-white/10 p-4 backdrop-blur-xs">

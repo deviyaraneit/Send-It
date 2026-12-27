@@ -53,3 +53,6 @@ export function parseVoterCheck(
   }
   return { ok: true, recipientId: b.recipientId, answer: { fromBooth: b.fromBooth, met: b.met, feedback } };
 }
+
+/** Members' "My voters form" buttons. Set to true to show them again. */
+export const SHOW_VOTER_FORM_BUTTON: boolean = false;
