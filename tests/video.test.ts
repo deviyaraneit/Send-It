@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseVideoUrl } from "../src/lib/video";
+import { findInstagramCover, parseVideoUrl } from "../src/lib/video";
 
 test("reads the usual YouTube links", () => {
   for (const link of [
@@ -32,4 +32,16 @@ test("rejects other links", () => {
   ]) {
     assert.equal(parseVideoUrl(link), null, link);
   }
+});
+
+test("finds the Instagram cover picture, from Instagram's servers only", () => {
+  const page = (src: string) => `<img class="Logo" src="https://x.com/a.png"><img class="EmbeddedMediaImage" alt="x" src="${src}">`;
+  assert.equal(
+    findInstagramCover(page("https://scontent.cdninstagram.com/v/a.jpg?a=1&amp;b=2")),
+    "https://scontent.cdninstagram.com/v/a.jpg?a=1&b=2"
+  );
+  assert.ok(findInstagramCover(page("https://instagram.fblr4-5.fna.fbcdn.net/v/a.jpg")));
+  assert.equal(findInstagramCover(page("https://cdninstagram.com.evil.com/a.jpg")), null);
+  assert.equal(findInstagramCover(page("http://127.0.0.1/a.jpg")), null);
+  assert.equal(findInstagramCover("<html></html>"), null);
 });

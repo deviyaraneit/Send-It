@@ -58,17 +58,44 @@ export function parseVideoUrl(input: string): CampaignVideo | null {
   return null;
 }
 
-/** YouTube's own thumbnail, largest first. Instagram offers none without sign-in. */
-export async function fetchYouTubeThumbnail(id: string): Promise<Buffer | null> {
-  for (const size of ["maxresdefault", "hqdefault"]) {
-    try {
-      const res = await fetch(`https://i.ytimg.com/vi/${id}/${size}.jpg`, {
-        signal: AbortSignal.timeout(8000),
-      });
-      if (res.ok) return Buffer.from(await res.arrayBuffer());
-    } catch {
-      // try the next size
-    }
+/** The cover picture link inside Instagram's public embed page. Only Instagram's own picture servers are accepted. */
+export function findInstagramCover(html: string): string | null {
+  const tag = /<img[^>]*\bEmbeddedMediaImage\b[^>]*>/.exec(html)?.[0];
+  const src = tag && /\ssrc="([^"]+)"/.exec(tag)?.[1];
+  if (!src) return null;
+  try {
+    const url = new URL(src.replace(/&amp;/g, "&"));
+    return url.protocol === "https:" && /\.(cdninstagram\.com|fbcdn\.net)$/.test(url.hostname) ? url.href : null;
+  } catch {
+    return null;
   }
-  return null;
 }
+
+async function get(url: string): Promise<Response | null> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000), cache: "no-store" });
+    return res.ok ? res : null;
+  } catch {
+    return null;
+  }
+}
+
+async function getPicture(url: string): Promise<Buffer | null> {
+  const res = await get(url);
+  if (!res?.headers.get("content-type")?.startsWith("image/")) return null;
+  return Buffer.from(await res.arrayBuffer());
+}
+
+/** The video's own cover picture, or null (private post, or the site did not answer). */
+export async function fetchVideoCover(video: CampaignVideo): Promise<Buffer | null> {
+  if (video.provider === "youtube") {
+    const base = `https://i.ytimg.com/vi/${video.id}`;
+    return (await getPicture(`${base}/maxresdefault.jpg`)) ?? getPicture(`${base}/hqdefault.jpg`);
+  }
+  const page = await get(video.embedUrl);
+  const cover = page && findInstagramCover(await page.text());
+  const picture = cover ? await getPicture(cover) : null;
+  return picture ?? getPicture(`https://www.instagram.com/p/${video.id}/media/?size=l`);
+}
+
+export const NO_COVER = "Could not get the picture from this link (the post may be private). Please add a cover picture.";

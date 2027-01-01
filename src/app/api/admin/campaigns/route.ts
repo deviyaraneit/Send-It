@@ -8,7 +8,7 @@ import { getCampaignImagePublicUrl, getSupabaseAdmin } from "@/lib/supabase";
 import { isValidDateString } from "@/lib/time";
 import { buildCampaignSlugBase, uniqueCampaignSlug } from "@/lib/campaign-slug";
 import type { Campaign } from "@/lib/types";
-import { fetchYouTubeThumbnail, parseVideoUrl } from "@/lib/video";
+import { fetchVideoCover, NO_COVER, parseVideoUrl } from "@/lib/video";
 
 export async function GET(request: Request) {
   if (!(await isAdminAuthenticated())) {
@@ -60,13 +60,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!upload && video?.provider !== "youtube") {
+    if (!upload && !video) {
       return NextResponse.json(
-        {
-          error: video
-            ? "Please add a cover picture. Instagram does not provide one."
-            : "Please upload an image for the campaign.",
-        },
+        { error: "Please upload an image for the campaign." },
         { status: 400 }
       );
     }
@@ -91,10 +87,10 @@ export async function POST(request: Request) {
 
     const rawBuffer = upload
       ? Buffer.from(await upload.arrayBuffer())
-      : await fetchYouTubeThumbnail(video!.id);
+      : await fetchVideoCover(video!);
     if (!rawBuffer) {
       return NextResponse.json(
-        { error: "Could not get the YouTube thumbnail. Please add a cover picture." },
+        { error: NO_COVER },
         { status: 400 }
       );
     }

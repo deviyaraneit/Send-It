@@ -6,7 +6,7 @@ import { buildImagePageUrl } from "@/lib/message";
 import { getCampaignImagePublicUrl, getSupabaseAdmin } from "@/lib/supabase";
 import { buildCampaignSlugBase, uniqueCampaignSlug } from "@/lib/campaign-slug";
 import type { Campaign } from "@/lib/types";
-import { fetchYouTubeThumbnail, parseVideoUrl } from "@/lib/video";
+import { fetchVideoCover, NO_COVER, parseVideoUrl } from "@/lib/video";
 
 export async function PATCH(
   request: Request,
@@ -59,12 +59,12 @@ export async function PATCH(
         return NextResponse.json({ error: "That link is not a YouTube or Instagram video link." }, { status: 400 });
       }
       updates.video_url = video?.watchUrl ?? null;
-      // A new YouTube video brings its own thumbnail unless a picture was chosen.
-      if (!rawBuffer && video?.provider === "youtube" && video.watchUrl !== current.video_url) {
-        rawBuffer = await fetchYouTubeThumbnail(video.id);
+      // A new video brings its own cover picture unless a picture was chosen.
+      if (!rawBuffer && video && video.watchUrl !== current.video_url) {
+        rawBuffer = await fetchVideoCover(video);
         if (!rawBuffer) {
           return NextResponse.json(
-            { error: "Could not get the YouTube thumbnail. Please add a cover picture." },
+            { error: NO_COVER },
             { status: 400 }
           );
         }

@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
 import { ExternalLink, Pencil, Plus, Send, Check, X, Trash2 } from "lucide-react";
 import { AdminShell } from "./AdminShell";
+import { VideoCover } from "./VideoCover";
 import {
   buildImagePageUrl,
   buildMessage,
@@ -11,7 +12,7 @@ import {
 } from "@/lib/message";
 import { normalizePhone } from "@/lib/phone";
 import type { AppSettings } from "@/lib/types";
-import { parseVideoUrl } from "@/lib/video";
+import { NO_COVER, parseVideoUrl } from "@/lib/video";
 
 interface CampaignRow {
   id: string;
@@ -53,6 +54,10 @@ export function CampaignsClient({
   const [videoUrl, setVideoUrl] = useState("");
   const [editVideoUrl, setEditVideoUrl] = useState("");
   const video = videoUrl.trim() ? parseVideoUrl(videoUrl) : null;
+  const editVideo = editVideoUrl.trim() ? parseVideoUrl(editVideoUrl) : null;
+  // The link whose picture could not be fetched: only then is an upload needed.
+  const [noCoverFor, setNoCoverFor] = useState("");
+  const needsPicture = !video || noCoverFor === video.watchUrl;
 
   // Live preview + test send
   const [testRecipientName, setTestRecipientName] = useState("José D'Souza");
@@ -96,8 +101,8 @@ export function CampaignsClient({
       setError("That link is not a YouTube or Instagram video link.");
       return;
     }
-    if (!imageFile && video?.provider !== "youtube") {
-      setError(video ? "Please add a cover picture for the Instagram video." : "Please select an image to upload.");
+    if (!imageFile && needsPicture) {
+      setError(video ? NO_COVER : "Please select an image to upload.");
       return;
     }
 
@@ -335,20 +340,23 @@ export function CampaignsClient({
               {videoUrl.trim() && !video && (
                 <p className="mt-1 text-sm text-[#8A5200]">This is not a YouTube or Instagram video link.</p>
               )}
+              {video && !imageFile && (
+                <VideoCover key={video.watchUrl} link={video.watchUrl} onFailed={() => setNoCoverFor(video.watchUrl)} />
+              )}
             </div>
 
             <div>
               <label className="block text-sm font-semibold text-[#0E2A26] mb-1.5">
-                {video?.provider === "youtube"
-                  ? "Cover picture (optional, the YouTube thumbnail is used)"
-                  : video
-                    ? "Cover picture for the WhatsApp preview"
-                    : "Campaign Image"}
+                {!video
+                  ? "Campaign Image"
+                  : needsPicture
+                    ? "Cover picture"
+                    : "Use a different picture (optional)"}
               </label>
               <input
                 type="file"
                 accept="image/*"
-                required={video?.provider !== "youtube"}
+                required={needsPicture}
                 onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
                 className="block w-full rounded-2xl border border-dashed border-[#D3DED9] bg-[#F8FAF9] p-3 text-sm text-[#55706A] file:mr-4 file:rounded-full file:border-0 file:bg-[#0B3D36] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
               />
@@ -651,6 +659,9 @@ export function CampaignsClient({
                   placeholder="YouTube or Instagram link"
                   className="w-full rounded-2xl border border-[#D3DED9] bg-[#F8FAF9] px-3.5 py-3 text-sm"
                 />
+                {editVideo && !editImageFile && editVideo.watchUrl !== editing.video_url && (
+                  <VideoCover key={editVideo.watchUrl} link={editVideo.watchUrl} />
+                )}
               </div>
 
               <div>
