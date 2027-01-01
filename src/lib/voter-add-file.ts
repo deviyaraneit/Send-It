@@ -1,7 +1,7 @@
 import * as XLSX from "xlsx";
 import { toPhone10, type FileMember, type FileVoter } from "./voter-add";
 
-function sheetRows(data: ArrayBuffer, name: string, columns: string[]) {
+export function sheetRows(data: ArrayBuffer, name: string, columns: string[]) {
   const book = XLSX.read(new Uint8Array(data), { type: "array" });
   const ws = book.Sheets[name];
   if (!ws) throw new Error(`The file has no "${name}" sheet.`);
@@ -10,7 +10,7 @@ function sheetRows(data: ArrayBuffer, name: string, columns: string[]) {
   if (absent.length) throw new Error(`The "${name}" sheet is missing: ${absent.join(", ")}`);
   return rows;
 }
-const text = (v: unknown) => String(v ?? "").trim();
+export const text = (v: unknown) => String(v ?? "").trim();
 
 /** A voter sheet with "Voter Assignment" and "Committee Members" tabs. */
 export function readNewSheet(data: ArrayBuffer): { members: FileMember[]; voters: FileVoter[] } {
